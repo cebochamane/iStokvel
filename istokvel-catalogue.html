@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iStokvel — Products</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a7a54; --green-light: #e8f5ee; --green-mid: #2ea876;
+    --gold: #c8922a; --gold-light: #fdf3e3;
+    --dark: #0f1a14; --text: #1c2b22; --muted: #5a7265;
+    --border: #d4e4d8; --white: #ffffff; --surface: #f7fbf8;
+    --purple: #7c3aed; --purple-light: #f3f0ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+  body { font-family: 'DM Sans', sans-serif; color: var(--text); background: var(--surface); line-height: 1.6; }
+
+  #page-transition { position: fixed; inset: 0; z-index: 9999; background: var(--green); transform-origin: bottom; pointer-events: none; }
+
+  /* NAV */
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; color: var(--green); text-decoration: none; }
+  .nav-logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.875rem; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--green); }
+  .nav-actions { display: flex; gap: 0.75rem; align-items: center; }
+  .btn-ghost { background: none; border: none; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 500; cursor: pointer; padding: 0.5rem 1rem; border-radius: 8px; transition: background 0.2s; text-decoration: none; }
+  .btn-ghost:hover { background: var(--green-light); color: var(--green); }
+  .btn-primary { background: var(--green); color: white; border: none; font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 500; cursor: pointer; padding: 0.6rem 1.25rem; border-radius: 8px; transition: background 0.2s; text-decoration: none; display: flex; align-items: center; gap: 0.4rem; }
+  .btn-primary:hover { background: #155f40; }
+  .cart-count { background: var(--gold); color: white; font-size: 0.7rem; font-weight: 500; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+  /* GAMIFICATION MINI BAR */
+  .gami-mini-bar { background: linear-gradient(90deg, #1a0836, #0f1a14); border-bottom: 1px solid rgba(124,58,237,0.25); padding: 0.5rem 2rem; display: flex; align-items: center; gap: 1.5rem; }
+  .gami-mini-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 1.5rem; width: 100%; }
+  .gami-mini-label { font-size: 0.72rem; color: rgba(255,255,255,0.4); }
+  .gami-mini-level { display: flex; align-items: center; gap: 0.5rem; }
+  .gami-mini-text { font-size: 0.78rem; color: #c4b5fd; font-weight: 500; }
+  .gami-mini-xp-wrap { display: flex; align-items: center; gap: 0.5rem; }
+  .gami-mini-bar-track { width: 100px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 100px; overflow: hidden; }
+  .gami-mini-bar-fill { height: 100%; width: 68%; background: linear-gradient(90deg, #7c3aed, #c4b5fd); border-radius: 100px; }
+  .gami-mini-xp-text { font-size: 0.72rem; color: rgba(255,255,255,0.4); white-space: nowrap; }
+  .gami-mini-badges { display: flex; gap: 0.4rem; margin-left: auto; }
+  .gami-mini-badge { font-size: 0.7rem; padding: 0.15rem 0.5rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 100px; color: rgba(255,255,255,0.55); cursor: default; }
+
+  /* PAGE HEADER */
+  .page-header { background: var(--dark); color: white; padding: 3rem 2rem 2.5rem; position: relative; overflow: hidden; }
+  .page-header::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 50% 100% at 80% 50%, rgba(26,122,84,0.3) 0%, transparent 70%); }
+  .page-header-inner { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+  .breadcrumb { font-size: 0.8rem; color: rgba(255,255,255,0.45); margin-bottom: 0.75rem; }
+  .breadcrumb a { color: rgba(255,255,255,0.45); text-decoration: none; }
+  .breadcrumb a:hover { color: rgba(255,255,255,0.8); }
+  .page-header h1 { font-family: 'Playfair Display', serif; font-size: 2.25rem; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+  .page-header p { color: rgba(255,255,255,0.6); font-size: 0.95rem; }
+
+  /* SEARCH BAR */
+  .search-wrap { background: var(--white); border-bottom: 1px solid var(--border); padding: 1rem 2rem; }
+  .search-inner { max-width: 1200px; margin: 0 auto; display: flex; gap: 0.75rem; align-items: center; }
+  .search-box { flex: 1; display: flex; align-items: center; gap: 0.75rem; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 1rem; }
+  .search-box input { flex: 1; border: none; background: none; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--text); outline: none; }
+  .search-box input::placeholder { color: var(--muted); }
+  .search-btn { background: var(--green); color: white; border: none; font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 500; cursor: pointer; padding: 0.65rem 1.5rem; border-radius: 10px; transition: background 0.2s; white-space: nowrap; }
+  .search-btn:hover { background: #155f40; }
+
+  /* CATEGORY PILLS */
+  .categories { background: var(--white); border-bottom: 1px solid var(--border); padding: 0.75rem 2rem; overflow-x: auto; }
+  .cat-inner { max-width: 1200px; margin: 0 auto; display: flex; gap: 0.5rem; }
+  .cat-pill { white-space: nowrap; padding: 0.4rem 1rem; border-radius: 100px; font-size: 0.8rem; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: var(--white); color: var(--muted); transition: all 0.15s; }
+  .cat-pill:hover { border-color: var(--green); color: var(--green); }
+  .cat-pill.active { background: var(--green); color: white; border-color: var(--green); }
+
+  /* LAYOUT */
+  .main { max-width: 1200px; margin: 0 auto; padding: 2rem; display: grid; grid-template-columns: 220px 1fr; gap: 1.5rem; }
+
+  /* FILTERS */
+  .filters { display: flex; flex-direction: column; gap: 1rem; }
+  .filter-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; }
+  .filter-card h3 { font-size: 0.85rem; font-weight: 500; color: var(--dark); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .filter-item { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; cursor: pointer; }
+  .filter-item:last-child { margin-bottom: 0; }
+  .filter-check { width: 16px; height: 16px; border: 1.5px solid var(--border); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .filter-check.checked { background: var(--green); border-color: var(--green); }
+  .filter-check.checked::after { content: '✓'; color: white; font-size: 0.65rem; font-weight: 700; }
+  .filter-label { flex: 1; font-size: 0.85rem; color: var(--text); }
+  .filter-count { font-size: 0.75rem; color: var(--muted); }
+
+  /* XP FILTER CARD */
+  .xp-filter-card { background: linear-gradient(135deg, #1a0836, #2d1060); border: 1px solid rgba(124,58,237,0.3); border-radius: 14px; padding: 1.25rem; }
+  .xp-filter-card h3 { font-size: 0.85rem; font-weight: 500; color: #c4b5fd; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .xp-filter-item { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; cursor: pointer; }
+  .xp-filter-label { flex: 1; font-size: 0.82rem; color: rgba(255,255,255,0.7); }
+  .xp-badge { font-size: 0.68rem; color: #c4b5fd; font-weight: 500; white-space: nowrap; }
+
+  /* PRODUCTS AREA */
+  .products-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+  .results-count { font-size: 0.875rem; color: var(--muted); }
+  .sort-select { border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.85rem; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; color: var(--text); outline: none; background: var(--white); cursor: pointer; }
+
+  /* COMMUNITY SELLERS */
+  .vendor-promo { max-width: 1200px; margin: 1.5rem auto 0; padding: 0 2rem 1rem; }
+  .vendor-banner { background: linear-gradient(135deg, #0f1a14 0%, #163526 100%); color: white; border-radius: 20px; padding: 1.5rem; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; box-shadow: 0 18px 40px rgba(15,26,20,0.18); }
+  .vendor-banner h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.6rem, 3vw, 2.35rem); line-height: 1.1; margin-bottom: 0.75rem; }
+  .vendor-banner p { max-width: 680px; color: rgba(255,255,255,0.68); }
+  .vendor-banner-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+  .vendor-action { color: white; border: 1px solid rgba(255,255,255,0.2); }
+  .vendor-action:hover { background: rgba(255,255,255,0.08); color: white; }
+  .vendor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem; }
+  .vendor-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 1.2rem; }
+  .vendor-chip { display: inline-block; font-size: 0.7rem; font-weight: 500; padding: 0.2rem 0.55rem; border-radius: 100px; margin-bottom: 0.75rem; }
+  .vendor-chip.farmer { background: var(--green-light); color: var(--green); }
+  .vendor-chip.ngo { background: var(--purple-light); color: var(--purple); }
+  .vendor-chip.business { background: var(--gold-light); color: var(--gold); }
+  .vendor-card h3 { font-size: 1rem; font-weight: 500; color: var(--dark); margin-bottom: 0.35rem; }
+  .vendor-card p { font-size: 0.875rem; color: var(--muted); }
+
+  /* ABOUT + CONTACT */
+  .info-sections { max-width: 1200px; margin: 1.75rem auto 0; padding: 0 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .info-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem; box-shadow: 0 12px 30px rgba(15,26,20,0.06); }
+  .info-card h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; line-height: 1.1; margin-bottom: 0.65rem; color: var(--dark); }
+  .info-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.6rem; }
+  .contact-list { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.4rem; }
+  .contact-list li { color: var(--text); font-size: 0.88rem; }
+  .contact-list a { color: var(--green); text-decoration: none; font-weight: 500; }
+  .contact-list a:hover { text-decoration: underline; }
+
+  .custom-listing-tag { position: absolute; bottom: 10px; left: 10px; background: rgba(255,255,255,0.92); color: var(--dark); font-size: 0.62rem; font-weight: 500; padding: 0.2rem 0.5rem; border-radius: 100px; z-index: 1; }
+
+  /* MODALS */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--white); border-radius: 20px; padding: 2rem; max-width: 520px; width: 92%; box-shadow: 0 20px 50px rgba(0,0,0,0.18); }
+  .modal h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .modal p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+  .modal-input { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 1rem; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none; margin-bottom: 0.85rem; transition: border-color 0.15s; background: white; }
+  .modal-input:focus { border-color: var(--green); }
+  .file-input { width: 100%; border: 1px dashed var(--border); border-radius: 10px; padding: 0.65rem 0.75rem; font-family: 'DM Sans', sans-serif; font-size: 0.84rem; color: var(--muted); margin-bottom: 0.85rem; background: #fcfffd; }
+  .file-preview { width: 100%; height: 150px; border-radius: 12px; border: 1px solid var(--border); object-fit: cover; display: none; margin-bottom: 0.85rem; }
+  .modal-btns { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 0.25rem; }
+  .btn-cancel { background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; padding: 0.65rem 1.25rem; border-radius: 8px; cursor: pointer; }
+  .btn-confirm { background: var(--green); color: white; border: none; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500; padding: 0.65rem 1.25rem; border-radius: 8px; cursor: pointer; }
+  .btn-confirm:hover { background: #155f40; }
+
+  /* PRODUCT GRID */
+  .prod-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .prod-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: border-color 0.2s, transform 0.2s; }
+  .prod-card:hover { border-color: var(--green-mid); transform: translateY(-3px); }
+  .prod-img { background: var(--green-light); height: 150px; display: flex; align-items: center; justify-content: center; font-size: 3rem; position: relative; overflow: hidden; }
+  .prod-img.alt1 { background: #fdf3e3; }
+  .prod-img.alt2 { background: #f0f9ff; }
+  .prod-img.alt3 { background: #fef3c7; }
+  .bulk-badge { position: absolute; top: 10px; left: 10px; background: var(--green); color: white; font-size: 0.65rem; font-weight: 500; padding: 0.2rem 0.55rem; border-radius: 100px; }
+  .xp-badge-tag { position: absolute; top: 10px; right: 36px; background: rgba(124,58,237,0.9); color: white; font-size: 0.62rem; font-weight: 500; padding: 0.2rem 0.5rem; border-radius: 100px; }
+  .wishlist-btn { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,0.8); border: none; border-radius: 50%; width: 26px; height: 26px; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+  .wishlist-btn:hover { background: white; }
+  .wishlist-btn.active { color: #e05; }
+  .prod-info { padding: 1rem; }
+  .prod-cat { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.3rem; }
+  .prod-name { font-size: 0.9rem; font-weight: 500; color: var(--dark); margin-bottom: 0.5rem; }
+  .price-block { margin-bottom: 0.75rem; }
+  .retail-price { font-size: 0.78rem; color: var(--muted); text-decoration: line-through; }
+  .bulk-price { font-size: 1rem; font-weight: 500; color: var(--green); }
+  .savings-pill { background: var(--green-light); color: var(--green); font-size: 0.7rem; font-weight: 500; padding: 0.15rem 0.5rem; border-radius: 100px; margin-left: 0.35rem; }
+  .min-note { font-size: 0.72rem; color: var(--muted); margin-top: 0.2rem; }
+  .prod-footer { display: flex; gap: 0.5rem; align-items: center; }
+  .btn-add-cart { flex: 1; background: var(--green); color: white; border: none; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 500; cursor: pointer; padding: 0.55rem 0.75rem; border-radius: 8px; transition: background 0.2s; }
+  .btn-add-cart:hover { background: #155f40; }
+  .btn-add-cart.added { background: #155f40; }
+  .btn-wish-sm { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.6rem; cursor: pointer; font-size: 0.85rem; transition: all 0.15s; }
+  .btn-wish-sm:hover { border-color: var(--green); color: var(--green); }
+  .btn-wish-sm.active { color: #e05; border-color: #e05; }
+
+  /* PAGINATION */
+  .pagination { display: flex; gap: 0.5rem; justify-content: center; margin-top: 2rem; }
+  .page-btn { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.85rem; font-family: 'DM Sans', sans-serif; font-size: 0.875rem; cursor: pointer; color: var(--muted); transition: all 0.15s; }
+  .page-btn:hover, .page-btn.active { background: var(--green); color: white; border-color: var(--green); }
+
+  /* CART DRAWER */
+  .cart-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .cart-overlay.open { opacity: 1; pointer-events: all; }
+  .cart-drawer { position: fixed; top: 0; right: -420px; width: 400px; height: 100vh; background: var(--white); z-index: 201; border-left: 1px solid var(--border); padding: 1.5rem; overflow-y: auto; transition: right 0.35s cubic-bezier(0.4,0,0.2,1); display: flex; flex-direction: column; }
+  .cart-drawer.open { right: 0; }
+  .cart-drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .cart-drawer-header h2 { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; }
+  .close-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.875rem; padding: 0.35rem 0.75rem; border-radius: 6px; transition: background 0.15s; }
+  .close-btn:hover { background: var(--surface); }
+  .cart-items { flex: 1; display: flex; flex-direction: column; gap: 0.75rem; }
+  .cart-item { display: flex; gap: 0.75rem; align-items: center; padding: 0.75rem; background: var(--surface); border-radius: 10px; }
+  .cart-item-img { width: 48px; height: 48px; background: var(--green-light); border-radius: 8px; display: block; object-fit: cover; flex-shrink: 0; }
+  .cart-item-name { flex: 1; font-size: 0.875rem; font-weight: 500; }
+  .cart-item-price { font-size: 0.875rem; color: var(--green); font-weight: 500; }
+  .cart-item-xp { font-size: 0.68rem; color: var(--purple); font-weight: 500; }
+  .cart-qty { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.3rem; }
+  .qty-btn { background: var(--white); border: 1px solid var(--border); border-radius: 5px; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.9rem; color: var(--muted); transition: all 0.15s; }
+  .qty-btn:hover { border-color: var(--green); color: var(--green); }
+  .qty-val { font-size: 0.85rem; font-weight: 500; min-width: 20px; text-align: center; }
+  .cart-footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .cart-total-row { display: flex; justify-content: space-between; font-size: 0.875rem; margin-bottom: 0.5rem; }
+  .cart-total-row.savings-row { color: var(--green); }
+  .cart-total-row.xp-row { color: var(--purple); }
+  .cart-total-row.main { font-weight: 500; font-size: 1rem; color: var(--dark); }
+  .btn-checkout { width: 100%; background: var(--green); color: white; border: none; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 500; cursor: pointer; padding: 0.85rem; border-radius: 10px; margin-top: 1rem; transition: background 0.2s; }
+  .btn-checkout:hover { background: #155f40; }
+  .pot-note { font-size: 0.78rem; color: var(--green); text-align: center; margin-top: 0.6rem; }
+  .xp-note { font-size: 0.78rem; color: var(--purple); text-align: center; margin-top: 0.3rem; font-weight: 500; }
+
+  /* XP POPUP */
+  .xp-popup { position: fixed; bottom: 2rem; right: 2rem; background: linear-gradient(135deg,#7c3aed,#a855f7); color: white; padding: 0.75rem 1.25rem; border-radius: 14px; font-size: 0.875rem; font-weight: 500; z-index: 500; transform: translateY(100px); opacity: 0; transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1); pointer-events: none; box-shadow: 0 8px 30px rgba(124,58,237,0.4); }
+  .xp-popup.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .filters { display: none; }
+    .prod-grid { grid-template-columns: repeat(2, 1fr); }
+    .info-sections { grid-template-columns: 1fr; padding: 0 1rem; }
+    nav { padding: 0.75rem 1rem; flex-wrap: wrap; height: auto; gap: 0.75rem; }
+    .nav-links { display: none; }
+    .nav-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+    .nav-actions .btn-primary, .nav-actions .btn-ghost { flex: 1 1 160px; }
+    .cart-drawer { width: 100%; right: -100%; }
+    .gami-mini-bar { padding: 0.5rem 1rem; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div id="page-transition"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="istokvel-landing.html" class="nav-logo">i<span>S</span>tokvel</a>
+  <ul class="nav-links">
+    <li><a href="istokvel-landing.html#how-it-works">How it works</a></li>
+    <li><a href="istokvel-catalogue.html" class="active">Products</a></li>
+    <li><a href="istokvel-about.html">About us</a></li>
+    <li><a href="istokvel-contact.html">Contact us</a></li>
+    <li><a href="istokvel-dashboard.html">My group</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn-primary" onclick="openCart()">
+      Group cart
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <a href="istokvel-cart.html" class="btn-ghost">Open cart page</a>
+  </div>
+</nav>
+
+<!-- GAMIFICATION MINI BAR -->
+<div class="gami-mini-bar">
+  <div class="gami-mini-inner">
+    <div class="gami-mini-label">Group level:</div>
+    <div class="gami-mini-level">
+      <span class="gami-mini-text">Silver Stokvel</span>
+    </div>
+    <div class="gami-mini-xp-wrap">
+      <div class="gami-mini-bar-track"><div class="gami-mini-bar-fill"></div></div>
+      <span class="gami-mini-xp-text">1,360 / 2,000 XP</span>
+    </div>
+    <div class="gami-mini-badges">
+      <span class="gami-mini-badge">Streak active</span>
+      <span class="gami-mini-badge">Bulk buyer</span>
+      <span class="gami-mini-badge" style="color:#fbbf24;border-color:rgba(251,191,36,0.3)">Adding items earns XP</span>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="breadcrumb"><a href="istokvel-landing.html">iStokvel</a> / Products</div>
+    <h1>Bulk grocery catalogue</h1>
+    <p>Wholesale prices unlocked by your group's collective buying power — earn XP with every order.</p>
+  </div>
+</div>
+
+<!-- SEARCH BAR -->
+<div class="search-wrap">
+  <div class="search-inner">
+    <div class="search-box">
+      <span style="color:var(--muted)">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search products…" oninput="filterProducts()">
+    </div>
+    <button class="search-btn" onclick="filterProducts()">Search</button>
+  </div>
+</div>
+
+<!-- CATEGORY PILLS -->
+<div class="categories">
+  <div class="cat-inner">
+    <button class="cat-pill active" onclick="filterCat('all', this)">All products</button>
+    <button class="cat-pill" onclick="filterCat('grains', this)">Grains &amp; maize</button>
+    <button class="cat-pill" onclick="filterCat('oils', this)">Cooking oils</button>
+    <button class="cat-pill" onclick="filterCat('cleaning', this)">Cleaning</button>
+    <button class="cat-pill" onclick="filterCat('canned', this)">Canned goods</button>
+    <button class="cat-pill" onclick="filterCat('beverages', this)">Beverages</button>
+    <button class="cat-pill" onclick="filterCat('dairy', this)">Dairy</button>
+    <button class="cat-pill" onclick="filterCat('personal', this)">Personal care</button>
+    <button class="cat-pill" onclick="filterCat('funeral', this)">Funeral support</button>
+    <button class="cat-pill" onclick="filterCat('education', this)">Education</button>
+    <button class="cat-pill" onclick="filterCat('investment', this)">Investment</button>
+    <button class="cat-pill" onclick="filterCat('travel', this)">Travel</button>
+    <button class="cat-pill" onclick="filterCat('gifting', this)">Gifting</button>
+    <button class="cat-pill" style="border-color:rgba(124,58,237,0.4);color:var(--purple)" onclick="filterCat('xp-bonus', this)">⚡ XP Bonus deals</button>
+    <button class="cat-pill" style="border-color:rgba(26,122,84,0.35);color:var(--green)" onclick="filterCat('community', this)">Community sellers</button>
+  </div>
+</div>
+
+<!-- COMMUNITY SELLERS PROMO -->
+<section class="vendor-promo" id="vendor-market">
+  <div class="vendor-banner">
+    <div>
+      <span class="section-tag" style="margin-bottom:0.75rem">Community sellers</span>
+      <h2>Let farmers, NGOs, and small businesses list products here</h2>
+      <p>Township and rural sellers can publish stock directly into the catalogue. Every listing shows the seller type, price, and minimum order so group buyers can compare quickly.</p>
+    </div>
+    <div class="vendor-banner-actions">
+      <button class="btn-ghost vendor-action" onclick="showVendorModal()">List your products</button>
+      <a href="#vendor-market" class="btn-primary">View seller options</a>
+    </div>
+  </div>
+
+  <div class="vendor-grid">
+    <div class="vendor-card">
+      <div class="vendor-chip farmer">Farmer</div>
+      <h3>Fresh produce and staples</h3>
+      <p>Rural and township farmers can list maize, vegetables, fruit, eggs, and seasonal produce for group buying.</p>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-chip ngo">NGO</div>
+      <h3>Support packs and community goods</h3>
+      <p>Non-profits can publish bulk food parcels, hygiene packs, and donation-backed essentials for community distribution.</p>
+    </div>
+    <div class="vendor-card">
+      <div class="vendor-chip business">Small business</div>
+      <h3>Local business listings</h3>
+      <p>Bakery, catering, cleaning, and home-based businesses can add products to reach stokvel buyers directly.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT + CONTACT -->
+<section class="info-sections">
+  <article class="info-card" id="about-us">
+    <h2>About us</h2>
+    <p>iStokvel is a community buying platform for South African stokvel groups.</p>
+    <p>Our focus is practical: help members contribute together, buy in bulk at better prices, and support local sellers.</p>
+  </article>
+  <article class="info-card" id="contact-us">
+    <h2>Contact us</h2>
+    <p>For support, partnerships, or seller onboarding, contact the iStokvel team.</p>
+    <ul class="contact-list">
+      <li>Email: <a href="mailto:support@istokvel.co.za">support@istokvel.co.za</a></li>
+      <li>Phone: <a href="tel:+27110000000">+27 11 000 0000</a></li>
+      <li>WhatsApp: <a href="https://wa.me/27110000000" target="_blank" rel="noopener noreferrer">+27 11 000 0000</a></li>
+    </ul>
+  </article>
+</section>
+
+<!-- MAIN LAYOUT -->
+<div class="main">
+
+  <!-- FILTERS -->
+  <aside class="filters">
+    <div class="filter-card">
+      <h3>Categories</h3>
+      <div class="filter-item" onclick="toggleCheck(this)"><div class="filter-check checked"></div><span class="filter-label">Cooking oils</span><span class="filter-count">8</span></div>
+      <div class="filter-item" onclick="toggleCheck(this)"><div class="filter-check checked"></div><span class="filter-label">Grains &amp; maize</span><span class="filter-count">6</span></div>
+      <div class="filter-item" onclick="toggleCheck(this)"><div class="filter-check"></div><span class="filter-label">Cleaning</span><span class="filter-count">10</span></div>
+      <div class="filter-item" onclick="toggleCheck(this)"><div class="filter-check"></div><span class="filter-label">Canned goods</span><span class="filter-count">12</span></div>
+      <div class="filter-item" onclick="toggleCheck(this)"><div class="filter-check"></div><span class="filter-label">Beverages</span><span class="filter-count">9</span></div>
+    </div>
+    <div class="filter-card">
+      <h3>Sort by</h3>
+      <div class="filter-item" onclick="toggleRadio(this)"><div class="filter-check checked"></div><span class="filter-label">Best bulk value</span></div>
+      <div class="filter-item" onclick="toggleRadio(this)"><div class="filter-check"></div><span class="filter-label">Price: low–high</span></div>
+      <div class="filter-item" onclick="toggleRadio(this)"><div class="filter-check"></div><span class="filter-label">Most popular</span></div>
+      <div class="filter-item" onclick="toggleRadio(this)"><div class="filter-check"></div><span class="filter-label">Most XP</span></div>
+    </div>
+
+    <!-- XP FILTER CARD -->
+    <div class="xp-filter-card">
+      <h3>⚡ XP Deals</h3>
+      <div class="xp-filter-item">
+        <span class="xp-filter-label">🔥 Bonus XP items</span>
+        <span class="xp-badge">2× XP</span>
+      </div>
+      <div class="xp-filter-item">
+        <span class="xp-filter-label">🥈 Silver unlocked</span>
+        <span class="xp-badge">✓ Available</span>
+      </div>
+      <div class="xp-filter-item">
+        <span class="xp-filter-label" style="opacity:0.5">🥇 Gold deals</span>
+        <span class="xp-badge" style="opacity:0.5">Locked</span>
+      </div>
+      <div style="margin-top:0.75rem;font-size:0.72rem;color:rgba(255,255,255,0.35);line-height:1.5">Reach Gold to unlock 12 exclusive products with deeper discounts.</div>
+    </div>
+  </aside>
+
+  <!-- PRODUCTS -->
+  <div class="products-area">
+    <div class="products-toolbar">
+      <p class="results-count"><strong id="resultCount">28</strong> products found</p>
+      <select class="sort-select">
+        <option>Best bulk value</option>
+        <option>Price: low–high</option>
+        <option>Most popular</option>
+        <option>Most XP</option>
+      </select>
+    </div>
+    <div class="prod-grid" id="prodGrid"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</div>
+
+<!-- CART OVERLAY & DRAWER -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-drawer-header">
+    <h2>Group cart</h2>
+    <button class="close-btn" onclick="closeCart()">✕ Close</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <p style="color:var(--muted);font-size:0.9rem;text-align:center;padding:2rem 0">Your group cart is empty.<br>Add products to get started.</p>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total-row savings-row"><span>Bulk savings</span><span id="cartSavings">-R0.00</span></div>
+    <div class="cart-total-row xp-row"><span>XP to earn</span><span id="cartXp">⚡ 0 XP</span></div>
+    <div class="cart-total-row main"><span>Order total</span><span id="cartTotal">R0.00</span></div>
+    <button class="btn-checkout" onclick="window.location.href='istokvel-dashboard.html'">Proceed to checkout →</button>
+    <button class="btn-checkout" style="background:var(--surface);color:var(--dark);border:1px solid var(--border);margin-top:0.65rem" onclick="window.location.href='istokvel-cart.html'">Open cart page</button>
+    <div class="pot-note">💚 Group pot balance (R4,500) covers this order</div>
+    <div class="xp-note" id="cartXpNote">⚡ This order earns your group 0 XP</div>
+  </div>
+</div>
+
+<!-- SELLER LISTING MODAL -->
+<div class="modal-overlay" id="vendorModal">
+  <div class="modal">
+    <h2>List your products</h2>
+    <p>Add products from a township farm, NGO, or small business. They will appear in the marketplace immediately on this device.</p>
+    <div class="modal-grid">
+      <input class="modal-input" id="vendorName" type="text" placeholder="Seller / business name">
+      <select class="modal-input" id="vendorType">
+        <option value="farmer">Farmer</option>
+        <option value="ngo">NGO</option>
+        <option value="business">Small business</option>
+      </select>
+    </div>
+    <div class="modal-grid">
+      <input class="modal-input" id="productName" type="text" placeholder="Product name">
+      <input class="modal-input" id="productCategory" type="text" placeholder="Category e.g. farm produce">
+    </div>
+    <div class="modal-grid">
+      <input class="modal-input" id="retailPrice" type="number" step="0.01" placeholder="Retail price (R)">
+      <input class="modal-input" id="bulkPrice" type="number" step="0.01" placeholder="Bulk price (R)">
+    </div>
+    <div class="modal-grid">
+      <input class="modal-input" id="minOrder" type="number" placeholder="Minimum order">
+      <input class="file-input" id="imageFile" type="file" accept="image/*" onchange="previewVendorImage(event)">
+    </div>
+    <img id="imagePreview" class="file-preview" alt="Listing image preview">
+    <input class="modal-input" id="unitName" type="text" placeholder="Unit e.g. crate">
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeVendorModal()">Cancel</button>
+      <button class="btn-confirm" onclick="saveVendorListing()">Publish listing</button>
+    </div>
+  </div>
+</div>
+
+<div class="xp-popup" id="xpPopup">⚡ +50 XP added!</div>
+
+<script>
+const products = [
+  { id:1,  name:'Sunflower oil 5L',     cat:'oils',     emoji:'🛢️', bg:'',     retail:89.99,  bulk:79.99,  min:12, unit:'unit',   xp:50, img:'sunfloweroil.jpg' },
+  { id:2,  name:'Maize meal 10kg',       cat:'grains',   emoji:'🌽', bg:'alt1', retail:129.00, bulk:109.00, min:6,  unit:'bag',    xp:40, img:'maizemeal.jpg' },
+  { id:3,  name:'Washing powder 3kg',    cat:'cleaning', emoji:'🧼', bg:'alt2', retail:74.99,  bulk:62.00,  min:10, unit:'box',    xp:35, img:'washingpowder.jpg' },
+  { id:4,  name:'Canned tomatoes ×12',   cat:'canned',   emoji:'🥫', bg:'',     retail:95.00,  bulk:82.00,  min:5,  unit:'case',   xp:30, img:'cannedtomato.jpg' },
+  { id:5,  name:'Rooibos tea ×80',       cat:'beverages',emoji:'🍵', bg:'alt1', retail:38.00,  bulk:32.00,  min:10, unit:'box',    xp:25, img:'tea.jpg' },
+  { id:6,  name:'Long grain rice 5kg',   cat:'grains',   emoji:'🍚', bg:'alt2', retail:75.00,  bulk:63.00,  min:8,  unit:'bag',    xp:40, img:'rice.jpg' },
+  { id:7,  name:'Sugar 2.5kg',           cat:'grains',   emoji:'🍬', bg:'alt3', retail:49.99,  bulk:42.00,  min:8,  unit:'bag',    xp:20, img:'sugar.jpg' },
+  { id:8,  name:'Toilet paper ×18',      cat:'personal', emoji:'🧻', bg:'',     retail:65.00,  bulk:55.00,  min:6,  unit:'pack',   xp:30, img:'tissue.jpg' },
+  { id:9,  name:'Full cream milk 1L ×6', cat:'dairy',    emoji:'🥛', bg:'alt2', retail:99.00,  bulk:84.00,  min:5,  unit:'case',   xp:35, img:'milk.jpg' },
+  { id:10, name:'Braai sauce 750ml',     cat:'canned',   emoji:'🍅', bg:'alt1', retail:34.99,  bulk:28.00,  min:12, unit:'bottle', xp:60, bonusXp:true, img:'braaisauce.jpg' },
+  { id:11, name:'Dishwashing liquid 2L', cat:'cleaning', emoji:'🫧', bg:'alt3', retail:42.00,  bulk:35.00,  min:10, unit:'bottle', xp:25, img:'dishliquid.jpg' },
+  { id:12, name:'Instant coffee 200g',   cat:'beverages',emoji:'☕', bg:'',     retail:58.00,  bulk:49.00,  min:8,  unit:'jar',    xp:60, bonusXp:true, img:'coffee.jpg' },
+  { id:13, name:'Fresh cabbage bundle',  cat:'fresh',    emoji:'🥬', bg:'alt2', retail:29.99,  bulk:24.00,  min:12, unit:'bundle', xp:18, img:'cabbage.jpg' },
+  { id:14, name:'Tomatoes crate',        cat:'fresh',    emoji:'🍅', bg:'alt1', retail:44.99,  bulk:36.00,  min:10, unit:'crate',  xp:22, img:'tomatocrate.jpg' },
+  { id:15, name:'Free-range eggs ×30',   cat:'farm',     emoji:'🥚', bg:'alt3', retail:69.99,  bulk:58.00,  min:6,  unit:'tray',   xp:38, img:'eggs.jpg' },
+  { id:16, name:'Mealie meal 12.5kg',    cat:'farm',     emoji:'🌽', bg:'alt1', retail:149.99, bulk:129.00, min:6,  unit:'bag',    xp:55, img:'maizemeal.jpg' },
+  { id:17, name:'Hygiene care pack',     cat:'ngo',      emoji:'🧴', bg:'alt2', retail:84.99,  bulk:70.00,  min:20, unit:'pack',   xp:30, img:'hygienekit.jpg' },
+  { id:18, name:'Food parcel box',       cat:'ngo',      emoji:'📦', bg:'',     retail:179.99, bulk:149.00, min:10, unit:'box',    xp:60, img:'foodparcel.jpg' },
+  { id:19, name:'Bakery bread bundle',   cat:'business', emoji:'🥖', bg:'alt1', retail:39.99,  bulk:33.00,  min:15, unit:'bundle', xp:24, img:'bread.jpg' },
+  { id:20, name:'Cleaning starter kit',  cat:'business', emoji:'🧽', bg:'alt3', retail:59.99,  bulk:49.00,  min:12, unit:'kit',    xp:28, img:'cleaningkit.jpg' },
+  { id:21, name:'Funeral support cover', cat:'funeral',  emoji:'⚰️', bg:'',     retail:220.00, bulk:185.00, min:10, unit:'policy', xp:45, img:'funeral.jpg' },
+  { id:22, name:'Monthly savings plan',  cat:'savings',  emoji:'💰', bg:'alt2', retail:120.00, bulk:99.00,  min:12, unit:'slot',   xp:32, img:'savings.jpg' },
+  { id:23, name:'Investment pool pack',  cat:'investment',emoji:'📈',bg:'alt1', retail:350.00, bulk:299.00, min:8,  unit:'pack',   xp:70, img:'investment.jpg' },
+  { id:24, name:'Education support fund',cat:'education',emoji:'🎓', bg:'alt3', retail:180.00, bulk:149.00, min:10, unit:'fund',   xp:42, img:'education.jpg' },
+  { id:25, name:'Business booster fund', cat:'business', emoji:'🏪', bg:'alt1', retail:260.00, bulk:219.00, min:8,  unit:'fund',   xp:56, img:'business.jpg' },
+  { id:26, name:'Travel stokvel bundle', cat:'travel',   emoji:'🧳', bg:'alt2', retail:310.00, bulk:269.00, min:8,  unit:'bundle', xp:54, img:'travel.jpg' },
+  { id:27, name:'Gifting season bundle', cat:'gifting',  emoji:'🎁', bg:'alt3', retail:140.00, bulk:118.00, min:10, unit:'bundle', xp:34, img:'gifting.jpg' },
+  { id:28, name:'Grocery mega combo',    cat:'grains',   emoji:'🛍️', bg:'',     retail:420.00, bulk:359.00, min:6,  unit:'combo',  xp:66, img:'grocery.jpg' },
+];
+
+let cart = loadCart();
+let wishlist = new Set();
+let activeCategory = 'all';
+let currentPage = 1;
+let currentFilteredProducts = [];
+const PRODUCTS_PER_PAGE = 9;
+const COMMUNITY_STORAGE_KEY = 'communityProducts';
+const CART_STORAGE_KEY = 'groupCart';
+let communityProducts = loadCommunityProducts();
+let vendorImageData = '';
+
+function loadCommunityProducts() {
+  try {
+    return JSON.parse(localStorage.getItem(COMMUNITY_STORAGE_KEY) || '[]');
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveCommunityProducts() {
+  localStorage.setItem(COMMUNITY_STORAGE_KEY, JSON.stringify(communityProducts));
+}
+
+function loadCart() {
+  try {
+    return JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveCart() {
+  localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+}
+
+function getMarketplaceProducts() {
+  return products.concat(communityProducts);
+}
+
+function normalizeImageSource(input) {
+  const raw = String(input || '').trim().replace(/^['"]|['"]$/g, '');
+  if (!raw) return 'cabbage.jpg';
+
+  let value = raw;
+
+  if (/^www\./i.test(value)) {
+    value = `https://${value}`;
+  }
+
+  // Support pasted absolute Windows paths by keeping only the filename.
+  if (/^[a-zA-Z]:\\/.test(value)) {
+    return value.split('\\').pop() || 'cabbage.jpg';
+  }
+
+  // Support file:// URLs by extracting only the filename.
+  if (value.startsWith('file://')) {
+    const fileName = value.split('/').pop();
+    return fileName || 'cabbage.jpg';
+  }
+
+  // Google Drive share links -> direct preview link.
+  const driveFileMatch = value.match(/drive\.google\.com\/file\/d\/([^/]+)\//i);
+  if (driveFileMatch && driveFileMatch[1]) {
+    return `https://drive.google.com/uc?export=view&id=${driveFileMatch[1]}`;
+  }
+  const driveOpenMatch = value.match(/[?&]id=([^&]+)/i);
+  if (/drive\.google\.com/i.test(value) && driveOpenMatch && driveOpenMatch[1]) {
+    return `https://drive.google.com/uc?export=view&id=${driveOpenMatch[1]}`;
+  }
+
+  // Dropbox share links -> direct raw link.
+  if (/dropbox\.com/i.test(value)) {
+    value = value.replace('www.dropbox.com', 'dl.dropboxusercontent.com');
+    value = value.replace(/[?&]dl=0/g, '');
+    value = value.replace(/[?&]raw=0/g, '');
+    if (!/[?&]raw=1/.test(value)) {
+      value += (value.includes('?') ? '&' : '?') + 'raw=1';
+    }
+    return value;
+  }
+
+  return value;
+}
+
+function resolveImageSource(input) {
+  const normalized = normalizeImageSource(input);
+  if (/^(https?:|data:|blob:)/i.test(normalized)) return normalized;
+  return encodeURI(normalized);
+}
+
+function savings(p) { return ((p.retail - p.bulk) * p.min).toFixed(2); }
+function pct(p)     { return Math.round((1 - p.bulk/p.retail)*100); }
+
+function renderProducts(list) {
+  currentFilteredProducts = list;
+  const grid = document.getElementById('prodGrid');
+  document.getElementById('resultCount').textContent = list.length;
+  const totalPages = Math.max(1, Math.ceil(list.length / PRODUCTS_PER_PAGE));
+  if (currentPage > totalPages) currentPage = totalPages;
+  const start = (currentPage - 1) * PRODUCTS_PER_PAGE;
+  const pageItems = list.slice(start, start + PRODUCTS_PER_PAGE);
+  grid.innerHTML = pageItems.map(p => `
+    <div class="prod-card" id="card-${p.id}">
+      <div class="prod-img ${p.bg}">
+        <img src="${resolveImageSource(p.img)}" onerror="this.onerror=null;this.src='cabbage.jpg';" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; z-index: 0">
+        <span class="bulk-badge">Save ${pct(p)}%</span>
+        ${p.bonusXp ? `<span class="xp-badge-tag">⚡ 2× XP</span>` : `<span class="xp-badge-tag">+${p.xp} XP</span>`}
+        ${p.community ? `<span class="custom-listing-tag">${p.sellerTypeLabel || 'Community seller'}</span>` : ''}
+        <button class="wishlist-btn ${wishlist.has(p.id)?'active':''}" onclick="toggleWish(${p.id},this)">
+          ${wishlist.has(p.id)?'❤️':'🤍'}
+        </button>
+      </div>
+      <div class="prod-info">
+        <div class="prod-cat">${catLabel(p.cat)}</div>
+        <div class="prod-name">${p.name}</div>
+        ${p.sellerName ? `<div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.35rem">Listed by ${p.sellerName}</div>` : ''}
+        <div class="price-block">
+          <div class="retail-price">Retail: R${p.retail.toFixed(2)}</div>
+          <div>
+            <span class="bulk-price">R${p.bulk.toFixed(2)}</span>
+            <span class="savings-pill">Save R${(p.retail-p.bulk).toFixed(2)}</span>
+          </div>
+          <div class="min-note">Bulk price · min. ${p.min} ${p.unit}s · R${savings(p)} total saving</div>
+        </div>
+        <div class="prod-footer">
+          <button class="btn-add-cart ${cart.find(c=>c.id===p.id)?'added':''}" id="btn-${p.id}" onclick="addToCart(${p.id})">
+            ${cart.find(c=>c.id===p.id) ? '✓ Added' : '+ Add to group cart'}
+          </button>
+          <button class="btn-wish-sm ${wishlist.has(p.id)?'active':''}" onclick="toggleWish(${p.id},null)">♡</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  renderPagination(totalPages);
+}
+
+function renderPagination(totalPages) {
+  const pagination = document.getElementById('pagination');
+  if (!pagination) return;
+  if (totalPages <= 1) {
+    pagination.innerHTML = '';
+    return;
+  }
+
+  let html = `<button class="page-btn" onclick="setPage(${Math.max(1, currentPage - 1)})">←</button>`;
+  for (let page = 1; page <= totalPages; page++) {
+    html += `<button class="page-btn ${page === currentPage ? 'active' : ''}" onclick="setPage(${page})">${page}</button>`;
+  }
+  html += `<button class="page-btn" onclick="setPage(${Math.min(totalPages, currentPage + 1)})">→</button>`;
+  pagination.innerHTML = html;
+}
+
+function setPage(page) {
+  currentPage = page;
+  renderProducts(currentFilteredProducts);
+  const top = document.querySelector('.products-toolbar');
+  if (top) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function catLabel(c) {
+  const m = { grains:'Grains & maize', oils:'Cooking oils', canned:'Canned goods', cleaning:'Cleaning', beverages:'Beverages', dairy:'Dairy', personal:'Personal care', farm:'Farm produce', ngo:'NGO supplies', business:'Small business', fresh:'Fresh produce', bakery:'Bakery goods', household:'Household essentials', funeral:'Funeral support', savings:'Savings support', investment:'Investment options', education:'Education support', travel:'Travel support', gifting:'Gifting options' };
+  return m[c] || c;
+}
+
+function filterProducts() {
+  currentPage = 1;
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let list = getMarketplaceProducts().filter(p =>
+    (activeCategory === 'all' || activeCategory === 'xp-bonus' || activeCategory === 'community' ? true : p.cat === activeCategory) &&
+    (activeCategory === 'xp-bonus' ? p.bonusXp : true) &&
+    (activeCategory === 'community' ? p.community : true) &&
+    p.name.toLowerCase().includes(q)
+  );
+  renderProducts(list);
+  if (typeof gsap !== 'undefined') {
+    gsap.from(".prod-card", { y: 30, opacity: 0, scale: 0.97, duration: 0.5, stagger: 0.05, ease: "power3.out", delay: 0.05 });
+  }
+}
+
+function filterCat(cat, el) {
+  activeCategory = cat;
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  filterProducts();
+}
+
+function addToCart(id) {
+  const p = getMarketplaceProducts().find(x=>x.id===id);
+  if (!cart.find(c=>c.id===id)) { cart.push({ ...p, qty: p.min }); }
+  saveCart();
+  updateCartCount();
+  filterProducts();
+  renderCart();
+  openCart();
+  showXpPopup(`+${p.bonusXp ? p.xp*2 : p.xp} XP${p.bonusXp ? ' (2× Bonus!)' : ''} 🛒`);
+}
+
+function updateCartCount() {
+  document.getElementById('cartCount').textContent = cart.length;
+}
+
+function openCart() {
+  document.getElementById('cartOverlay').classList.add('open');
+  document.getElementById('cartDrawer').classList.add('open');
+}
+function closeCart() {
+  document.getElementById('cartOverlay').classList.remove('open');
+  document.getElementById('cartDrawer').classList.remove('open');
+}
+
+function renderCart() {
+  const el = document.getElementById('cartItems');
+  const footer = document.getElementById('cartFooter');
+  if (cart.length === 0) {
+    el.innerHTML = '<p style="color:var(--muted);font-size:0.9rem;text-align:center;padding:2rem 0">Your group cart is empty.<br>Add products to get started.</p>';
+    footer.style.display = 'none';
+    return;
+  }
+  el.innerHTML = cart.map(p => `
+    <div class="cart-item">
+      <img class="cart-item-img" src="${resolveImageSource(p.img)}" onerror="this.onerror=null;this.src='cabbage.jpg';" alt="${p.name}">
+      <div style="flex:1">
+        <div class="cart-item-name">${p.name}</div>
+        <div class="cart-qty">
+          <button class="qty-btn" onclick="changeQty(${p.id},-1)">−</button>
+          <span class="qty-val">${p.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${p.id},1)">+</button>
+          <span style="font-size:0.72rem;color:var(--muted)">${p.unit}s</span>
+        </div>
+        <div class="cart-item-xp">⚡ +${p.bonusXp ? p.xp*2 : p.xp} XP${p.bonusXp ? ' (2× bonus)' : ''}</div>
+      </div>
+      <div>
+        <div class="cart-item-price">R${(p.bulk * p.qty).toFixed(2)}</div>
+        <div style="font-size:0.72rem;color:var(--muted);text-align:right">R${p.bulk.toFixed(2)} each</div>
+      </div>
+    </div>
+  `).join('');
+
+  const total  = cart.reduce((s,p) => s + p.bulk * p.qty, 0);
+  const retail = cart.reduce((s,p) => s + p.retail * p.qty, 0);
+  const saved  = retail - total;
+  const totalXp = cart.reduce((s,p) => s + (p.bonusXp ? p.xp*2 : p.xp), 0);
+  document.getElementById('cartTotal').textContent   = `R${total.toFixed(2)}`;
+  document.getElementById('cartSavings').textContent = `-R${saved.toFixed(2)}`;
+  document.getElementById('cartXp').textContent      = `⚡ ${totalXp} XP`;
+  document.getElementById('cartXpNote').textContent  = `⚡ This order earns your group ${totalXp} XP`;
+  footer.style.display = 'block';
+  saveCart();
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(c=>c.id===id);
+  if (!item) return;
+  item.qty = Math.max(item.min, item.qty + delta);
+  saveCart();
+  renderCart();
+}
+
+function toggleWish(id, btn) {
+  wishlist.has(id) ? wishlist.delete(id) : wishlist.add(id);
+  filterProducts();
+}
+
+function toggleCheck(el) { el.querySelector('.filter-check').classList.toggle('checked'); }
+function toggleRadio(el) {
+  el.closest('.filter-card').querySelectorAll('.filter-check').forEach(c => c.classList.remove('checked'));
+  el.querySelector('.filter-check').classList.add('checked');
+}
+
+function showXpPopup(msg) {
+  const p = document.getElementById('xpPopup');
+  p.textContent = msg;
+  p.classList.add('show');
+  setTimeout(() => p.classList.remove('show'), 3000);
+}
+
+function showVendorModal() {
+  document.getElementById('vendorModal').classList.add('open');
+}
+
+function closeVendorModal() {
+  document.getElementById('vendorModal').classList.remove('open');
+  const preview = document.getElementById('imagePreview');
+  const fileInput = document.getElementById('imageFile');
+  if (preview) {
+    preview.style.display = 'none';
+    preview.src = '';
+  }
+  if (fileInput) fileInput.value = '';
+  vendorImageData = '';
+}
+
+function previewVendorImage(event) {
+  const file = event.target.files && event.target.files[0];
+  const preview = document.getElementById('imagePreview');
+  if (!file || !preview) {
+    vendorImageData = '';
+    return;
+  }
+
+  if (!file.type.startsWith('image/')) {
+    alert('Please select an image file.');
+    event.target.value = '';
+    vendorImageData = '';
+    preview.style.display = 'none';
+    preview.src = '';
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(loadEvent) {
+    vendorImageData = String(loadEvent.target && loadEvent.target.result ? loadEvent.target.result : '');
+    preview.src = vendorImageData;
+    preview.style.display = vendorImageData ? 'block' : 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveVendorListing() {
+  const sellerName = document.getElementById('vendorName').value.trim();
+  const sellerType = document.getElementById('vendorType').value;
+  const productName = document.getElementById('productName').value.trim();
+  const productCategory = document.getElementById('productCategory').value.trim().toLowerCase() || sellerType;
+  const retailPrice = Number(document.getElementById('retailPrice').value);
+  const bulkPrice = Number(document.getElementById('bulkPrice').value);
+  const minOrder = Number(document.getElementById('minOrder').value);
+  const selectedImage = vendorImageData || 'cabbage.jpg';
+  const unitName = document.getElementById('unitName').value.trim() || 'unit';
+
+  if (!sellerName || !productName || !Number.isFinite(retailPrice) || !Number.isFinite(bulkPrice) || !Number.isFinite(minOrder) || !vendorImageData) {
+    alert('Please fill in the seller details, prices, minimum order, and upload a listing image.');
+    return;
+  }
+
+  const sellerTypeLabel = sellerType === 'farmer' ? 'Farmer listing' : sellerType === 'ngo' ? 'NGO listing' : 'Small business listing';
+  communityProducts.unshift({
+    id: `community-${Date.now()}`,
+    name: productName,
+    cat: productCategory,
+    emoji: '',
+    bg: 'alt2',
+    retail: retailPrice,
+    bulk: bulkPrice,
+    min: minOrder,
+    unit: unitName,
+    xp: Math.max(25, Math.round((retailPrice - bulkPrice) * 10)),
+    bonusXp: false,
+    img: selectedImage,
+    sellerName,
+    sellerType,
+    sellerTypeLabel,
+    community: true
+  });
+
+  saveCommunityProducts();
+  closeVendorModal();
+
+  document.getElementById('vendorName').value = '';
+  document.getElementById('productName').value = '';
+  document.getElementById('productCategory').value = '';
+  document.getElementById('retailPrice').value = '';
+  document.getElementById('bulkPrice').value = '';
+  document.getElementById('minOrder').value = '';
+  document.getElementById('unitName').value = '';
+
+  filterProducts();
+  showXpPopup('⚡ Community listing published');
+}
+
+updateCartCount();
+renderCart();
+filterProducts();
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+  if (typeof gsap !== 'undefined') {
+    gsap.set(".page-header-inner, .search-inner, .cat-inner, .filters, .products-toolbar", { opacity: 0, y: 20 });
+    gsap.set("#page-transition", { scaleY: 1 });
+    gsap.to("#page-transition", { scaleY: 0, duration: 0.7, ease: "power3.inOut", delay: 0.05, transformOrigin: "top" });
+
+    gsap.to(".page-header-inner", { y: 0, opacity: 1, duration: 0.7, delay: 0.35, ease: "power3.out" });
+    gsap.to(".search-inner",      { y: 0, opacity: 1, duration: 0.5, delay: 0.5,  ease: "power2.out" });
+    gsap.to(".cat-inner",         { y: 0, opacity: 1, duration: 0.5, delay: 0.6,  ease: "power2.out" });
+    gsap.set(".filters", { x: -24 });
+    gsap.to(".filters",           { x: 0, opacity: 1, duration: 0.6, delay: 0.65, ease: "power3.out" });
+    gsap.to(".products-toolbar",  { y: 0, opacity: 1, duration: 0.5, delay: 0.7,  ease: "power2.out" });
+
+    setTimeout(() => {
+      gsap.from(".prod-card", { y: 36, opacity: 0, scale: 0.97, duration: 0.5, stagger: 0.06, ease: "power3.out", delay: 0.1 });
+    }, 750);
+
+    const origOpen = openCart;
+    window.openCart = function() {
+      origOpen();
+      gsap.fromTo("#cartDrawer", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: "power3.out" });
+    };
+
+    function navigateTo(url) {
+      gsap.set("#page-transition", { scaleY: 0, transformOrigin: "bottom" });
+      gsap.to("#page-transition", { scaleY: 1, duration: 0.55, ease: "power3.inOut", onComplete: () => { window.location.href = url; } });
+    }
+    document.querySelectorAll('a[href]').forEach(a => {
+      const href = a.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('http') || a.hasAttribute('onclick')) return;
+      a.addEventListener('click', e => { e.preventDefault(); navigateTo(href); });
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iStokvel — My Group Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a7a54; --green-light: #e8f5ee; --green-mid: #2ea876;
+    --gold: #c8922a; --gold-light: #fdf3e3;
+    --dark: #0f1a14; --text: #1c2b22; --muted: #5a7265;
+    --border: #d4e4d8; --white: #ffffff; --surface: #f7fbf8;
+    --red: #c0392b; --red-light: #fdf0ee;
+    --amber: #e67e22; --amber-light: #fef4e8;
+    --purple: #7c3aed; --purple-light: #f3f0ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+  body { font-family: 'DM Sans', sans-serif; color: var(--text); background: var(--surface); line-height: 1.6; }
+
+  #page-transition { position: fixed; inset: 0; z-index: 9999; background: var(--green); transform-origin: bottom; pointer-events: none; }
+
+  /* NAV */
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; color: var(--green); text-decoration: none; }
+  .nav-logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.875rem; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--green); }
+  .nav-actions { display: flex; gap: 0.75rem; align-items: center; }
+  .btn-ghost { background: none; border: none; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 500; cursor: pointer; padding: 0.5rem 1rem; border-radius: 8px; transition: background 0.2s; text-decoration: none; }
+  .btn-ghost:hover { background: var(--green-light); color: var(--green); }
+  .btn-primary { background: var(--green); color: white; border: none; font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 500; cursor: pointer; padding: 0.6rem 1.25rem; border-radius: 8px; transition: background 0.2s; text-decoration: none; }
+  .btn-primary:hover { background: #155f40; }
+  .admin-badge { background: var(--gold-light); color: var(--gold); border: 1px solid rgba(200,146,42,0.25); font-size: 0.75rem; font-weight: 500; padding: 0.25rem 0.65rem; border-radius: 100px; }
+
+  /* PAGE HEADER */
+  .page-header { background: var(--dark); color: white; padding: 2.5rem 2rem 2rem; position: relative; overflow: hidden; }
+  .page-header::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 100% at 80% 50%, rgba(26,122,84,0.35) 0%, transparent 70%); }
+  .page-header-inner { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; }
+  .breadcrumb { font-size: 0.8rem; color: rgba(255,255,255,0.4); margin-bottom: 0.6rem; }
+  .breadcrumb a { color: rgba(255,255,255,0.4); text-decoration: none; }
+  .page-header h1 { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
+  .page-header p { color: rgba(255,255,255,0.55); font-size: 0.9rem; }
+  .header-actions { display: flex; gap: 0.75rem; }
+  .btn-outline-white { background: transparent; color: rgba(255,255,255,0.8); border: 1px solid rgba(255,255,255,0.2); font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 400; cursor: pointer; padding: 0.55rem 1.1rem; border-radius: 8px; transition: all 0.2s; }
+  .btn-outline-white:hover { border-color: rgba(255,255,255,0.5); color: white; }
+
+  /* ── GAMIFICATION HEADER BAR ── */
+  .gami-header { background: linear-gradient(135deg, #1a0836, #2d1060); border-bottom: 1px solid rgba(124,58,237,0.3); padding: 0.75rem 2rem; }
+  .gami-header-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 2rem; flex-wrap: wrap; }
+  .gami-level { display: flex; align-items: center; gap: 0.75rem; }
+  .gami-badge-icon { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #7c3aed, #c4b5fd); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; box-shadow: 0 2px 12px rgba(124,58,237,0.4); }
+  .gami-level-info { }
+  .gami-level-name { font-size: 0.8rem; font-weight: 500; color: #c4b5fd; }
+  .gami-level-sub { font-size: 0.72rem; color: rgba(255,255,255,0.4); }
+  .gami-xp-bar-wrap { flex: 1; max-width: 200px; }
+  .gami-xp-meta { display: flex; justify-content: space-between; font-size: 0.7rem; color: rgba(255,255,255,0.45); margin-bottom: 0.3rem; }
+  .gami-xp-track { height: 6px; background: rgba(255,255,255,0.1); border-radius: 100px; overflow: hidden; }
+  .gami-xp-fill { height: 100%; width: 68%; background: linear-gradient(90deg, #7c3aed, #c4b5fd); border-radius: 100px; transition: width 1.5s ease; }
+  .gami-badges { display: flex; gap: 0.5rem; align-items: center; }
+  .gami-badge-pill { display: flex; align-items: center; gap: 0.35rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 100px; padding: 0.2rem 0.65rem; font-size: 0.72rem; color: rgba(255,255,255,0.65); cursor: default; transition: all 0.15s; }
+  .gami-badge-pill:hover { background: rgba(255,255,255,0.1); color: white; }
+  .gami-streak { margin-left: auto; display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: #fbbf24; font-weight: 500; }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 1200px; margin: 0 auto; padding: 2rem; display: grid; grid-template-columns: 1fr 380px; gap: 1.5rem; }
+  .left-col { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  /* CARD BASE */
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; }
+  .card-title { font-size: 0.85rem; font-weight: 500; color: var(--dark); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+  .card-tag { font-size: 0.72rem; font-weight: 500; padding: 0.2rem 0.65rem; border-radius: 100px; text-transform: none; letter-spacing: 0; }
+  .tag-green  { background: var(--green-light); color: var(--green); }
+  .tag-gold   { background: var(--gold-light); color: var(--gold); }
+  .tag-amber  { background: var(--amber-light); color: var(--amber); }
+  .tag-purple { background: var(--purple-light); color: var(--purple); }
+
+  /* STATS ROW */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .stat-block { background: var(--surface); border-radius: 12px; padding: 1rem 1.25rem; }
+  .stat-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.35rem; }
+  .stat-value { font-family: 'Playfair Display', serif; font-size: 1.75rem; font-weight: 700; line-height: 1; }
+  .stat-value.green { color: var(--green); }
+  .stat-value.amber { color: var(--amber); }
+  .stat-sub { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+
+  /* CONTRIBUTION TRACKER */
+  .tracker-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+  .tracker-label { font-size: 0.875rem; color: var(--text); font-weight: 500; }
+  .tracker-pct { font-size: 0.875rem; font-weight: 500; color: var(--green); }
+  .tracker-bar { background: var(--surface); border-radius: 100px; height: 14px; overflow: hidden; margin-bottom: 0.5rem; position: relative; }
+  .tracker-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--green), var(--green-mid)); transition: width 1.2s ease; position: relative; }
+  .tracker-fill::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 20px; background: rgba(255,255,255,0.3); border-radius: 0 100px 100px 0; }
+  .tracker-meta { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); }
+
+  /* MEMBER TABLE */
+  .member-table { width: 100%; border-collapse: collapse; }
+  .member-table th { font-size: 0.75rem; font-weight: 500; color: var(--muted); text-align: left; padding: 0 0 0.75rem; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.04em; }
+  .member-table th:last-child, .member-table td:last-child { text-align: right; }
+  .member-table td { padding: 0.75rem 0; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 0.875rem; }
+  .member-table tr:last-child td { border-bottom: none; }
+  .member-info { display: flex; align-items: center; gap: 0.75rem; }
+  .m-avatar { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 500; color: white; flex-shrink: 0; }
+  .m-avatar-img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); }
+  .av-green  { background: var(--green); }
+  .av-teal   { background: #0891b2; }
+  .av-purple { background: #7c3aed; }
+  .av-orange { background: #ea580c; }
+  .av-amber  { background: #d97706; }
+  .av-pink   { background: #db2777; }
+  .av-gray   { background: var(--muted); }
+  .m-name    { font-weight: 500; color: var(--dark); }
+  .m-role    { font-size: 0.72rem; color: var(--muted); }
+  .m-streak  { font-size: 0.68rem; color: #f59e0b; }
+  .status-pill { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 500; padding: 0.2rem 0.7rem; border-radius: 100px; }
+  .status-paid    { background: var(--green-light); color: var(--green); }
+  .status-pending { background: var(--amber-light); color: var(--amber); }
+  .status-late    { background: var(--red-light); color: var(--red); }
+  .status-pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .amount-paid    { font-weight: 500; color: var(--green); }
+  .amount-pending { color: var(--muted); }
+  .remind-btn { background: none; border: 1px solid var(--border); border-radius: 6px; padding: 0.2rem 0.6rem; font-family: 'DM Sans', sans-serif; font-size: 0.72rem; color: var(--muted); cursor: pointer; transition: all 0.15s; }
+  .remind-btn:hover { border-color: var(--amber); color: var(--amber); background: var(--amber-light); }
+  .remind-btn.sent { border-color: var(--green); color: var(--green); background: var(--green-light); }
+
+  /* ALERT BOX */
+  .alert { border-radius: 10px; padding: 0.85rem 1rem; font-size: 0.875rem; display: flex; align-items: flex-start; gap: 0.75rem; }
+  .alert-amber { background: var(--amber-light); color: #92400e; border: 1px solid rgba(230,126,34,0.2); }
+  .alert-green  { background: var(--green-light); color: #065f46; border: 1px solid rgba(26,122,84,0.2); }
+  .alert-purple { background: var(--purple-light); color: #4c1d95; border: 1px solid rgba(124,58,237,0.2); }
+  .alert-icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+  /* ── GAMIFICATION CARD ── */
+  .gami-card { background: linear-gradient(135deg, #1a0836 0%, #0f1a14 100%); border: 1px solid rgba(124,58,237,0.3); border-radius: 16px; padding: 1.5rem; color: white; }
+  .gami-card-title { font-size: 0.85rem; font-weight: 500; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; }
+  .gami-tag { font-size: 0.72rem; font-weight: 500; padding: 0.2rem 0.65rem; border-radius: 100px; background: rgba(124,58,237,0.25); color: #c4b5fd; border: 1px solid rgba(124,58,237,0.3); text-transform: none; }
+
+  .achievements-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-bottom: 1.25rem; }
+  .ach-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 0.85rem 0.5rem; text-align: center; cursor: default; transition: all 0.2s; }
+  .ach-item:hover { background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+  .ach-item.locked { opacity: 0.35; }
+  .ach-emoji { font-size: 1.5rem; display: block; margin-bottom: 0.3rem; }
+  .ach-name { font-size: 0.68rem; color: rgba(255,255,255,0.75); font-weight: 500; display: block; margin-bottom: 0.1rem; }
+  .ach-xp { font-size: 0.62rem; color: #c4b5fd; }
+
+  .gami-next-milestone { background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.25); border-radius: 10px; padding: 0.85rem 1rem; }
+  .milestone-label { font-size: 0.75rem; color: rgba(255,255,255,0.5); margin-bottom: 0.3rem; }
+  .milestone-title { font-size: 0.9rem; font-weight: 500; color: #c4b5fd; margin-bottom: 0.1rem; }
+  .milestone-sub { font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+
+  /* VOTE WIDGET */
+  .vote-card { border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; background: var(--white); }
+  .vote-item { border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 0.6rem; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 0.75rem; }
+  .vote-item:last-child { margin-bottom: 0; }
+  .vote-item:hover { border-color: var(--green); background: var(--green-light); }
+  .vote-item.voted { border-color: var(--green); background: var(--green-light); }
+  .vote-emoji { font-size: 1.25rem; flex-shrink: 0; }
+  .vote-name { flex: 1; font-size: 0.875rem; font-weight: 500; color: var(--dark); }
+  .vote-count { font-size: 0.78rem; color: var(--muted); }
+  .vote-bar-wrap { margin-top: 0.25rem; }
+  .vote-bar { height: 3px; background: var(--border); border-radius: 100px; overflow: hidden; margin-top: 0.2rem; }
+  .vote-bar-fill { height: 100%; background: var(--green); border-radius: 100px; transition: width 0.5s ease; }
+
+  /* RIGHT COLUMN */
+  .right-col { display: flex; flex-direction: column; gap: 1.5rem; }
+  .snapshot-card { background: linear-gradient(135deg, #0f1a14, #163526); border: 1px solid rgba(46,168,118,0.2); border-radius: 16px; overflow: hidden; }
+  .snapshot-card img { width: 100%; height: 160px; object-fit: cover; display: block; }
+  .snapshot-card-body { padding: 1rem 1.1rem 1.1rem; color: white; }
+  .snapshot-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: rgba(255,255,255,0.55); margin-bottom: 0.35rem; }
+  .snapshot-copy { font-family: 'Playfair Display', serif; font-size: 1.25rem; line-height: 1.2; margin-bottom: 0.35rem; }
+  .snapshot-sub { font-size: 0.82rem; color: rgba(255,255,255,0.68); }
+  .cart-item-row { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.75rem 0; border-bottom: 1px solid var(--border); }
+  .cart-item-row:last-child { border-bottom: none; }
+  .cart-thumb { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); }
+  .cart-item-name { font-size: 0.875rem; font-weight: 500; color: var(--dark); }
+  .cart-item-meta { font-size: 0.78rem; color: var(--muted); }
+  .cart-item-price { font-size: 0.875rem; font-weight: 500; color: var(--text); margin-left: auto; text-align: right; white-space: nowrap; }
+  .cart-item-bulk { font-size: 0.72rem; color: var(--green); }
+  .cart-item-xp { font-size: 0.68rem; color: var(--purple); font-weight: 500; }
+  .cart-remove { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 0.85rem; padding: 0.2rem; border-radius: 4px; transition: color 0.15s; }
+  .cart-remove:hover { color: var(--red); }
+  .cart-divider { border: none; border-top: 1px solid var(--border); margin: 0.75rem 0; }
+  .cart-row { display: flex; justify-content: space-between; font-size: 0.875rem; margin-bottom: 0.4rem; }
+  .cart-row.savings { color: var(--green); }
+  .cart-row.xp-row { color: var(--purple); }
+  .cart-row.total { font-weight: 500; font-size: 1rem; color: var(--dark); margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }
+  .pot-coverage { background: var(--green-light); border-radius: 10px; padding: 0.75rem 1rem; margin: 1rem 0; }
+  .pot-cov-row { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--green); font-weight: 500; margin-bottom: 0.35rem; }
+  .pot-cov-bar { background: rgba(26,122,84,0.15); border-radius: 100px; height: 6px; }
+  .pot-cov-fill { height: 100%; border-radius: 100px; background: var(--green); width: 65%; }
+  .delivery-option { border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; cursor: pointer; transition: border-color 0.15s; display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
+  .delivery-option:hover { border-color: var(--green); }
+  .delivery-option.selected { border-color: var(--green); background: var(--green-light); }
+  .delivery-radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .delivery-option.selected .delivery-radio { border-color: var(--green); }
+  .delivery-option.selected .delivery-radio::after { content: ''; width: 8px; height: 8px; background: var(--green); border-radius: 50%; }
+  .delivery-label { font-size: 0.875rem; font-weight: 500; color: var(--dark); }
+  .delivery-sub { font-size: 0.78rem; color: var(--muted); }
+  .btn-checkout { width: 100%; background: var(--green); color: white; border: none; font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 500; cursor: pointer; padding: 0.9rem; border-radius: 10px; transition: background 0.2s; margin-bottom: 0.5rem; }
+  .btn-checkout:hover { background: #155f40; }
+  .checkout-note { font-size: 0.78rem; color: var(--muted); text-align: center; }
+  .checkout-xp { font-size: 0.78rem; color: var(--purple); text-align: center; font-weight: 500; margin-top: 0.25rem; }
+
+  /* SAVINGS ANALYTICS MINI */
+  .savings-chart { display: flex; align-items: flex-end; gap: 0.35rem; height: 64px; margin: 1rem 0 0.5rem; }
+  .savings-bar { flex: 1; background: var(--green-light); border-radius: 4px 4px 0 0; position: relative; cursor: default; transition: background 0.15s; min-height: 4px; }
+  .savings-bar:hover { background: var(--green-mid); }
+  .savings-bar-tip { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 0.6rem; color: var(--green); white-space: nowrap; font-weight: 500; opacity: 0; transition: opacity 0.15s; }
+  .savings-bar:hover .savings-bar-tip { opacity: 1; }
+  .savings-months { display: flex; gap: 0.35rem; }
+  .savings-month { flex: 1; font-size: 0.62rem; color: var(--muted); text-align: center; }
+
+  /* MODALS */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--white); border-radius: 20px; padding: 2rem; max-width: 480px; width: 90%; }
+  .modal h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .modal p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .modal-input { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 1rem; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none; margin-bottom: 1rem; transition: border-color 0.15s; }
+  .modal-input:focus { border-color: var(--green); }
+  .modal-btns { display: flex; gap: 0.75rem; justify-content: flex-end; }
+  .btn-cancel { background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; padding: 0.65rem 1.25rem; border-radius: 8px; cursor: pointer; }
+  .btn-confirm { background: var(--green); color: white; border: none; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500; padding: 0.65rem 1.25rem; border-radius: 8px; cursor: pointer; }
+  .btn-confirm:hover { background: #155f40; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--dark); color: white; padding: 0.75rem 1.5rem; border-radius: 100px; font-size: 0.875rem; z-index: 400; transition: transform 0.3s ease; pointer-events: none; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* XP POPUP */
+  .xp-popup { position: fixed; bottom: 5rem; right: 2rem; background: linear-gradient(135deg,#7c3aed,#a855f7); color: white; padding: 0.75rem 1.25rem; border-radius: 14px; font-size: 0.875rem; font-weight: 500; z-index: 500; transform: translateY(100px); opacity: 0; transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1); pointer-events: none; box-shadow: 0 8px 30px rgba(124,58,237,0.4); }
+  .xp-popup.show { transform: translateY(0); opacity: 1; }
+
+  @keyframes fadeUp { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: translateY(0); } }
+  .card { animation: fadeUp 0.5s ease both; }
+
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; padding: 1rem; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    nav { padding: 0.75rem 1rem; flex-wrap: wrap; height: auto; gap: 0.75rem; }
+    .nav-links { display: none; }
+    .nav-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+    .nav-actions .btn-primary, .nav-actions .btn-ghost, .nav-actions .admin-badge { flex: 1 1 150px; }
+    .page-header { padding: 2rem 1rem 1.5rem; }
+    .header-actions { flex-direction: column; gap: 0.5rem; }
+    .achievements-grid { grid-template-columns: repeat(4, 1fr); }
+    .gami-header { padding: 0.75rem 1rem; overflow-x: auto; }
+    .gami-header-inner { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<script>
+const rawUser = localStorage.getItem("user");
+if (!rawUser) {
+  alert("Please log in first");
+  window.location.href = "istokvel-landing.html";
+}
+const currentUser = JSON.parse(rawUser || '{}');
+const savedGroup = JSON.parse(localStorage.getItem('stokvelGroup') || 'null');
+</script>
+
+<div id="page-transition"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="istokvel-landing.html" class="nav-logo">i<span>S</span>tokvel</a>
+  <ul class="nav-links">
+    <li><a href="istokvel-landing.html#how-it-works">How it works</a></li>
+    <li><a href="istokvel-catalogue.html">Products</a></li>
+    <li><a href="istokvel-about.html">About us</a></li>
+    <li><a href="istokvel-contact.html">Contact us</a></li>
+    <li><a href="istokvel-dashboard.html" class="active">My group</a></li>
+  </ul>
+  <div class="nav-actions">
+    <span class="admin-badge">Admin</span>
+    <a href="#" onclick="logout()" class="btn-ghost">Log out</a>
+    <button class="btn-primary" onclick="showInviteModal()">+ Invite member</button>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="page-header-inner">
+    <div>
+      <div class="breadcrumb"><a href="istokvel-landing.html">iStokvel</a> / My group</div>
+      <h1 id="groupTitle">Nomsa's Stokvel Group</h1>
+      <p id="groupMeta">12 members · April 2026 · R500/member</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-outline-white" onclick="showLogModal()">+ Log contribution</button>
+      <a href="istokvel-catalogue.html" class="btn-primary">Browse products</a>
+    </div>
+  </div>
+</div>
+
+<!-- GAMIFICATION HEADER BAR -->
+<div class="gami-header">
+  <div class="gami-header-inner">
+    <div class="gami-level">
+      <div class="gami-badge-icon">🥈</div>
+      <div class="gami-level-info">
+        <div class="gami-level-name">Silver Stokvel · Level 3</div>
+        <div class="gami-level-sub">Progress to Gold</div>
+      </div>
+    </div>
+    <div class="gami-xp-bar-wrap">
+      <div class="gami-xp-meta"><span>1,360 XP</span><span>2,000 XP</span></div>
+      <div class="gami-xp-track"><div class="gami-xp-fill" id="headerXpFill"></div></div>
+    </div>
+    <div class="gami-badges">
+      <span class="gami-badge-pill">🔥 6-Month Streak</span>
+      <span class="gami-badge-pill">🛒 Bulk Legend</span>
+      <span class="gami-badge-pill">⭐ Perfect Month</span>
+    </div>
+    <div class="gami-streak">🔥 6-month streak</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="left-col">
+
+    <!-- STATS -->
+    <div class="card" style="padding:1.25rem">
+      <div class="stats-row">
+        <div class="stat-block">
+          <div class="stat-label">Monthly goal</div>
+          <div class="stat-value green">R6,000</div>
+          <div class="stat-sub">12 × R500/month</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-label">Collected so far</div>
+          <div class="stat-value green">R4,500</div>
+          <div class="stat-sub">9 of 12 members paid</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-label">Still outstanding</div>
+          <div class="stat-value amber">R1,500</div>
+          <div class="stat-sub">3 members pending</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTRIBUTION TRACKER -->
+    <div class="card">
+      <div class="card-title">
+        Contribution tracker
+        <span class="card-tag tag-gold">⭐ iStokvel original</span>
+      </div>
+      <div class="tracker-header">
+        <span class="tracker-label">April 2026 — Monthly goal</span>
+        <span class="tracker-pct" id="trackerPct">75% collected</span>
+      </div>
+      <div class="tracker-bar"><div class="tracker-fill" id="trackerFill" style="width: 0%"></div></div>
+      <div class="tracker-meta"><span id="trackerCollected">R4,500 collected</span><span>Goal: R6,000</span></div>
+
+      <div class="alert alert-amber" style="margin-top:1.25rem">
+        <span class="alert-icon">⚠️</span>
+        <div><strong>3 members haven't paid yet.</strong> The group can still place orders — pot coverage is sufficient. Send reminders below.</div>
+      </div>
+    </div>
+
+    <!-- MEMBER TABLE -->
+    <div class="card">
+      <div class="card-title">
+        Member contributions
+        <span class="card-tag tag-green">April 2026</span>
+      </div>
+      <table class="member-table">
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="memberTable"></tbody>
+      </table>
+    </div>
+
+    <!-- ── GAMIFICATION CARD ── -->
+    <div class="gami-card">
+      <div class="gami-card-title">
+        Group achievements
+        <span class="gami-tag">⚡ 3 unlocked</span>
+      </div>
+
+      <div class="achievements-grid">
+        <div class="ach-item" title="Paid on time for 6 consecutive months">
+          <span class="ach-emoji">🔥</span>
+          <span class="ach-name">Streak Master</span>
+          <span class="ach-xp">+200 XP</span>
+        </div>
+        <div class="ach-item" title="Placed a bulk order over R10,000">
+          <span class="ach-emoji">🛒</span>
+          <span class="ach-name">Bulk Legend</span>
+          <span class="ach-xp">+300 XP</span>
+        </div>
+        <div class="ach-item" title="All 12 members paid on time">
+          <span class="ach-emoji">⭐</span>
+          <span class="ach-name">Perfect Month</span>
+          <span class="ach-xp">+150 XP</span>
+        </div>
+        <div class="ach-item locked" title="Reach Gold level to unlock">
+          <span class="ach-emoji">💎</span>
+          <span class="ach-name">Diamond Club</span>
+          <span class="ach-xp">+500 XP</span>
+        </div>
+      </div>
+
+      <div class="gami-next-milestone">
+        <div class="milestone-label">Next milestone</div>
+        <div class="milestone-title">🥇 Gold Stokvel — 640 XP away</div>
+        <div class="milestone-sub">Unlocks: 5% deeper bulk discounts + Gold badge on leaderboard</div>
+      </div>
+    </div>
+
+    <!-- SAVINGS ANALYTICS -->
+    <div class="card">
+      <div class="card-title">
+        Savings vs retail (last 6 months)
+        <span class="card-tag tag-green">R2,840 saved</span>
+      </div>
+      <div class="savings-chart" id="savingsChart"></div>
+      <div class="savings-months" id="savingsMonths"></div>
+      <div style="margin-top:1rem;display:flex;gap:1rem;font-size:0.78rem;color:var(--muted)">
+        <span>🟢 Bulk savings per order</span>
+        <span style="margin-left:auto">Lifetime total: <strong style="color:var(--green)">R2,840 saved</strong></span>
+      </div>
+    </div>
+
+    <!-- VOTE ON NEXT ORDER -->
+    <div class="vote-card">
+      <div class="card-title">
+        Vote on next order items
+        <span class="card-tag tag-purple">🗳️ 3 days left</span>
+      </div>
+      <p style="font-size:0.875rem;color:var(--muted);margin-bottom:1rem">7 of 12 members have voted. Top 4 items by votes will go in the group cart.</p>
+      <div id="voteItems"></div>
+      <div class="alert alert-purple" style="margin-top:1rem">
+        <span class="alert-icon">⚡</span>
+        <div><strong>+20 XP</strong> awarded when you cast your vote. Voting closes Friday.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="right-col">
+
+    <!-- VISUAL SNAPSHOT -->
+    <div class="snapshot-card">
+      <img src="cabbage.jpg" alt="Community produce and bulk buying">
+      <div class="snapshot-card-body">
+        <div class="snapshot-title">Marketplace snapshot</div>
+        <div class="snapshot-copy">Real products from local sellers</div>
+        <div class="snapshot-sub">Rural farmers, NGOs, and small businesses can list items side by side with stokvel stock.</div>
+      </div>
+    </div>
+
+    <!-- USER PROFILE -->
+    <div class="card" style="text-align: center; padding: 1.5rem">
+      <div style="margin-bottom: 1rem">
+        <img id="userAvatar" style="width: 64px; height: 64px; border-radius: 50%; margin-bottom: 0.75rem" src="">
+        <div style="font-size: 1.1rem; font-weight: 500" id="userName"></div>
+        <div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem">Group member</div>
+      </div>
+      <hr style="border: none; border-top: 1px solid var(--border); margin: 0.75rem 0">
+      <div style="font-size: 0.85rem; color: var(--muted); margin-top: 0.75rem">
+        <div>Status: <span style="color: var(--green); font-weight: 500">✓ Paid</span></div>
+        <div>Contribution: <span style="font-weight: 500">R500/month</span></div>
+      </div>
+    </div>
+
+    <!-- GROUP MEMBERS -->
+    <div class="card">
+      <div class="card-title">Group members</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 1rem">
+        <div style="text-align: center">
+          <img src="nomsamthembu.jpg" style="width: 50px; height: 50px; border-radius: 50%; margin-bottom: 0.5rem; object-fit: cover">
+          <div style="font-size: 0.85rem; font-weight: 500">Nomsa</div>
+          <div style="font-size: 0.72rem; color: var(--muted)">Paid ✓</div>
+        </div>
+        <div style="text-align: center">
+          <img src="amandakhumalo.jpg" style="width: 50px; height: 50px; border-radius: 50%; margin-bottom: 0.5rem; object-fit: cover">
+          <div style="font-size: 0.85rem; font-weight: 500">Amanda</div>
+          <div style="font-size: 0.72rem; color: var(--muted)">Paid ✓</div>
+        </div>
+        <div style="text-align: center">
+          <img src="siphodlamini.jpg" style="width: 50px; height: 50px; border-radius: 50%; margin-bottom: 0.5rem; object-fit: cover">
+          <div style="font-size: 0.85rem; font-weight: 500">Sipho</div>
+          <div style="font-size: 0.72rem; color: var(--muted)">Paid ✓</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GROUP CART -->
+    <div class="card">
+      <div class="card-title">
+        Group cart
+        <span class="card-tag tag-amber">5 items</span>
+      </div>
+      <div id="cartItems"></div>
+      <hr class="cart-divider">
+      <div class="cart-row savings"><span>Bulk savings this order</span><span>−R312.00</span></div>
+      <div class="cart-row xp-row"><span>XP to be earned</span><span>+225 XP ⚡</span></div>
+      <div class="cart-row"><span style="color:var(--muted)">Subtotal</span><span>R3,275.88</span></div>
+      <div class="cart-row total"><span>Order total</span><span>R2,963.88</span></div>
+
+      <div class="pot-coverage">
+        <div class="pot-cov-row"><span>Pot balance: R4,500</span><span>Order: R2,963.88</span></div>
+        <div class="pot-cov-bar"><div class="pot-cov-fill"></div></div>
+        <div style="font-size:0.78rem;color:var(--green);margin-top:0.4rem">✓ Pot covers this order (R1,536.12 remaining after)</div>
+      </div>
+
+      <div class="card-title" style="margin-top:0.5rem">Delivery method</div>
+      <div class="delivery-option selected" onclick="selectDelivery(this)">
+        <div class="delivery-radio"></div>
+        <div><div class="delivery-label">Home delivery</div><div class="delivery-sub">Delivered to group coordinator · 2–3 business days</div></div>
+      </div>
+      <div class="delivery-option" onclick="selectDelivery(this)">
+        <div class="delivery-radio"></div>
+        <div><div class="delivery-label">Community pickup point</div><div class="delivery-sub">Pick up from nearest iStokvel point · Free</div></div>
+      </div>
+
+      <button class="btn-checkout" onclick="handleCheckout()">Confirm &amp; place order →</button>
+      <p class="checkout-note">Admin approval required · You will receive an SMS confirmation</p>
+      <p class="checkout-xp">⚡ Placing this order earns your group 225 XP</p>
+    </div>
+
+    <!-- ADD PRODUCTS -->
+    <div class="card" style="text-align:center;padding:1.5rem">
+      <div style="font-size:2rem;margin-bottom:0.75rem">🛒</div>
+      <div style="font-weight:500;margin-bottom:0.4rem">Need more items?</div>
+      <div style="font-size:0.875rem;color:var(--muted);margin-bottom:1rem">Browse bulk groceries and add them to your group cart.</div>
+      <a href="istokvel-catalogue.html" class="btn-primary" style="display:inline-block">Browse products →</a>
+    </div>
+
+  </div>
+</div>
+
+<!-- LOG MODAL -->
+<div class="modal-overlay" id="logModal">
+  <div class="modal">
+    <h2>Log a contribution</h2>
+    <p>Record a member's payment for April 2026.</p>
+    <select class="modal-input" id="memberSelect">
+      <option value="">Select member...</option>
+    </select>
+    <input class="modal-input" id="logAmountInput" type="number" placeholder="Amount (R)" value="500">
+    <input class="modal-input" id="logDateInput" type="date" value="2026-04-12">
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('logModal')">Cancel</button>
+      <button class="btn-confirm" onclick="confirmLog()">Confirm payment</button>
+    </div>
+  </div>
+</div>
+
+<!-- INVITE MODAL -->
+<div class="modal-overlay" id="inviteModal">
+  <div class="modal">
+    <h2>Invite a member</h2>
+    <p>Send an invite link to a new stokvel member.</p>
+    <input class="modal-input" id="inviteNameInput" type="text" placeholder="Full name">
+    <input class="modal-input" id="invitePhoneInput" type="tel" placeholder="Phone number (e.g. 082 555 0001)">
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal('inviteModal')">Cancel</button>
+      <button class="btn-confirm" onclick="confirmInvite()">Send invite via SMS</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="xp-popup" id="xpPopup">⚡ +50 XP earned!</div>
+
+<script>
+let members = [
+  { initials:'NM', name:'Nomsa Mthembu', role:'Admin',  av:'av-green',  avatar:'admin.jpg', amount:500, status:'paid',    streak:6 },
+  { initials:'SD', name:'Sipho Dlamini', role:'Member', av:'av-teal',   avatar:'siphodlamini.jpg', amount:500, status:'paid',    streak:6 },
+  { initials:'TN', name:'Thandi Nkosi', role:'Member', av:'av-purple', avatar:'thandinkosi.jpg', amount:500, status:'paid',    streak:4 },
+  { initials:'ZM', name:'Zanele Mokoena', role:'Member', av:'av-orange', avatar:'zanelemokoena.jpg', amount:500, status:'paid',    streak:3 },
+  { initials:'PM', name:'Palesa Molefe', role:'Member', av:'av-pink',   avatar:'palesamolefe.jpg', amount:500, status:'paid',    streak:5 },
+  { initials:'KD', name:'Khanya Dube', role:'Member', av:'av-teal',   avatar:'khanyadube.jpg', amount:500, status:'paid',    streak:2 },
+  { initials:'MS', name:'Mpho Sithole', role:'Member', av:'av-purple', avatar:'mphosithole.jpg', amount:500, status:'paid',    streak:6 },
+  { initials:'RL', name:'Refilwe Langa', role:'Member', av:'av-orange', avatar:'refilwelanga.jpg', amount:500, status:'paid',    streak:1 },
+  { initials:'SB', name:'Siyanda Bhengu', role:'Member', av:'av-green',  avatar:'siyandabhengu.jpg', amount:500, status:'paid',    streak:3 },
+  { initials:'LK', name:'Lungelo Khoza', role:'Member', av:'av-gray',   avatar:'lungelokhoza.jpg', amount:0,   status:'pending', streak:0 },
+  { initials:'BM', name:'Bongi Mthethwa', role:'Member', av:'av-gray',   avatar:'bongimthethwa.jpg', amount:0,   status:'late',    streak:0 },
+  { initials:'TZ', name:'Thandeka Zulu', role:'Member', av:'av-gray',   avatar:'thamizulu.jpg', amount:0,   status:'pending', streak:0 },
+];
+
+const avatarByName = {
+  'Cebo Ndlovu': 'cebondlovu.jpg',
+  'Nomsa Mthembu': 'nomsamthembu.jpg',
+  'Sipho Dlamini': 'siphodlamini.jpg',
+  'Amanda Khumalo': 'amandakhumalo.jpg',
+  'Thandi Nkosi': 'thandinkosi.jpg',
+  'Zanele Mokoena': 'zanelemokoena.jpg',
+  'Palesa Molefe': 'palesamolefe.jpg',
+  'Khanya Dube': 'khanyadube.jpg',
+  'Mpho Sithole': 'mphosithole.jpg',
+  'Refilwe Langa': 'refilwelanga.jpg',
+  'Siyanda Bhengu': 'siyandabhengu.jpg',
+  'Lungelo Khoza': 'lungelokhoza.jpg',
+  'Bongi Mthethwa': 'bongimthethwa.jpg',
+  'Thandeka Zulu': 'thamizulu.jpg'
+};
+
+if (savedGroup && Array.isArray(savedGroup.members) && savedGroup.members.length) {
+  members = savedGroup.members;
+}
+
+members = members.map(member => ({
+  ...member,
+  avatar: member.avatar || avatarByName[member.name] || ''
+}));
+
+const cartItems = [
+  { img:'sunfloweroil.jpg', name:'Sunflower oil 5L',     qty:'×12', price:'R959.88',  bulk:'Bulk: R79.99/unit',  xp:50 },
+  { img:'maizemeal.jpg',    name:'Maize meal 10kg',      qty:'×6',  price:'R654.00',  bulk:'Bulk: R109.00/bag',  xp:40 },
+  { img:'washingpowder.jpg',name:'Washing powder 3kg',   qty:'×10', price:'R620.00',  bulk:'Bulk: R62.00/box',   xp:35 },
+  { img:'cannedtomato.jpg', name:'Canned tomatoes ×12',  qty:'×5',  price:'R410.00',  bulk:'Bulk: R82.00/case',  xp:30 },
+  { img:'coffee.jpg',       name:'Instant coffee 200g',  qty:'×8',  price:'R392.00',  bulk:'Bulk: R49.00/jar',   xp:60 },
+];
+
+const voteItems = [
+  { emoji:'🥚', name:'Free-range eggs ×30',      votes:9, total:12 },
+  { emoji:'🍚', name:'Long grain rice 5kg',      votes:8, total:12 },
+  { emoji:'🧻', name:'Toilet paper ×18',         votes:7, total:12 },
+  { emoji:'☕', name:'Instant coffee 200g',      votes:6, total:12 },
+  { emoji:'🥛', name:'Full cream milk 1L ×6',    votes:5, total:12 },
+];
+
+const savingsData = [
+  { month:'Nov', saved:380 }, { month:'Dec', saved:520 }, { month:'Jan', saved:290 },
+  { month:'Feb', saved:480 }, { month:'Mar', saved:640 }, { month:'Apr', saved:530 },
+];
+
+let remindedSet = new Set();
+let userVote = null;
+
+function persistGroup() {
+  const existing = JSON.parse(localStorage.getItem('stokvelGroup') || '{}');
+  localStorage.setItem('stokvelGroup', JSON.stringify({
+    ...existing,
+    members,
+    contribution: existing.contribution || 500
+  }));
+}
+
+function updateGroupHeader() {
+  const group = JSON.parse(localStorage.getItem('stokvelGroup') || '{}');
+  const title = document.getElementById('groupTitle');
+  const meta = document.getElementById('groupMeta');
+  const contribution = group.contribution || 500;
+  if (title && group.name) title.textContent = group.name;
+  if (meta) {
+    const typeLabel = group.type ? ` · ${group.type}` : '';
+    meta.textContent = `${members.length} members${typeLabel} · R${contribution}/member`;
+  }
+}
+
+function applyCurrentUserProfile() {
+  const userAvatar = document.getElementById('userAvatar');
+  const userName = document.getElementById('userName');
+  const resolvedAvatar = currentUser.avatar || avatarByName[currentUser.name] || 'admin.jpg';
+  if (userAvatar) userAvatar.src = resolvedAvatar;
+  if (userName) userName.innerText = currentUser.name || 'Member';
+}
+
+function refreshMemberSelect() {
+  const sel = document.getElementById('memberSelect');
+  if (!sel) return;
+  const pendingMembers = members.filter(m => m.status !== 'paid');
+  const allOptions = members.map(m => `<option value="${m.initials}">${m.name} — ${m.status}</option>`).join('');
+  sel.innerHTML = '<option value="">Select member...</option>' + allOptions;
+
+  // Preselect the first unpaid member to speed up monthly logging.
+  if (pendingMembers.length > 0) {
+    sel.value = pendingMembers[0].initials;
+  }
+}
+
+function recalcDashboardMetrics() {
+  const contribution = (JSON.parse(localStorage.getItem('stokvelGroup') || '{}').contribution) || 500;
+  const goal = contribution * members.length;
+  const collected = members.reduce((sum, m) => sum + (m.status === 'paid' ? m.amount : 0), 0);
+  const pct = goal > 0 ? Math.round((collected / goal) * 100) : 0;
+  const trackerPct = document.getElementById('trackerPct');
+  const trackerCollected = document.getElementById('trackerCollected');
+  const trackerFill = document.getElementById('trackerFill');
+  if (trackerPct) trackerPct.textContent = `${pct}% collected`;
+  if (trackerCollected) trackerCollected.textContent = `R${collected.toLocaleString()} collected`;
+  if (trackerFill) trackerFill.style.width = pct + '%';
+}
+
+function renderMembers() {
+  const tbody = document.getElementById('memberTable');
+  tbody.innerHTML = members.map((m,i) => {
+    const statusLabel = m.status === 'paid' ? 'Paid' : m.status === 'late' ? 'Late' : 'Pending';
+    const amountText  = m.status === 'paid' ? `R${m.amount.toFixed(2)}` : '—';
+    const sent = remindedSet.has(i);
+    const streakBadge = m.streak >= 3 ? `<div class="m-streak">🔥 ${m.streak}-mo streak</div>` : '';
+    const action = m.status !== 'paid'
+      ? `<button class="remind-btn ${sent?'sent':''}" onclick="sendReminder(${i}, this)">${sent?'✓ Sent':'Send reminder'}</button>`
+      : `<span style="font-size:0.75rem;color:var(--muted)">—</span>`;
+    const avatarCell = m.avatar
+      ? `<img class="m-avatar-img" src="${m.avatar}" alt="${m.name}">`
+      : `<div class="m-avatar ${m.av}">${m.initials}</div>`;
+    return `
+      <tr>
+        <td><div class="member-info">${avatarCell}<div><div class="m-name">${m.name}</div><div class="m-role">${m.role}</div>${streakBadge}</div></div></td>
+        <td class="${m.status === 'paid' ? 'amount-paid' : 'amount-pending'}">${amountText}</td>
+        <td><span class="status-pill status-${m.status}">${statusLabel}</span></td>
+        <td>${action}</td>
+      </tr>`;
+  }).join('');
+}
+
+function renderCart() {
+  document.getElementById('cartItems').innerHTML = cartItems.map(item => `
+    <div class="cart-item-row">
+      <img class="cart-thumb" src="${item.img}" alt="${item.name}">
+      <div style="flex:1">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-meta">${item.qty} units</div>
+        <div class="cart-item-bulk">${item.bulk}</div>
+        <div class="cart-item-xp">⚡ +${item.xp} XP</div>
+      </div>
+      <div class="cart-item-price">${item.price}</div>
+    </div>
+  `).join('');
+}
+
+function renderVotes() {
+  const maxVotes = Math.max(...voteItems.map(v => v.votes));
+  document.getElementById('voteItems').innerHTML = voteItems.map((v, i) => {
+    const pct = Math.round(v.votes / v.total * 100);
+    const isVoted = userVote === i;
+    return `
+      <div class="vote-item ${isVoted ? 'voted' : ''}" onclick="castVote(${i})">
+        <span class="vote-emoji">${v.emoji}</span>
+        <div style="flex:1">
+          <div class="vote-name">${v.name}</div>
+          <div class="vote-bar"><div class="vote-bar-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="vote-count">${v.votes}/12 votes</div>
+      </div>`;
+  }).join('');
+}
+
+function castVote(idx) {
+  if (userVote !== null) { showToast('You already voted this round'); return; }
+  userVote = idx;
+  voteItems[idx].votes++;
+  renderVotes();
+  showXpPopup('+20 XP for voting! 🗳️');
+  showToast(`✓ Vote cast for ${voteItems[idx].name.split(' ')[0]}`);
+}
+
+function renderSavings() {
+  const maxSaved = Math.max(...savingsData.map(d => d.saved));
+  const chartEl = document.getElementById('savingsChart');
+  const monthsEl = document.getElementById('savingsMonths');
+  chartEl.innerHTML = savingsData.map(d => {
+    const h = Math.round((d.saved / maxSaved) * 100);
+    return `<div class="savings-bar" style="height:${h}%"><div class="savings-bar-tip">R${d.saved}</div></div>`;
+  }).join('');
+  monthsEl.innerHTML = savingsData.map(d => `<div class="savings-month">${d.month}</div>`).join('');
+}
+
+function animateTracker() {
+  const fill = document.getElementById('trackerFill');
+  setTimeout(() => { fill.style.width = '75%'; }, 400);
+}
+
+function sendReminder(idx, btn) {
+  remindedSet.add(idx);
+  btn.textContent = '✓ Sent';
+  btn.classList.add('sent');
+  showToast(`Reminder sent to ${members[idx].name.split(' ')[0]} via WhatsApp`);
+}
+
+function selectDelivery(el) {
+  document.querySelectorAll('.delivery-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function showInviteModal() { document.getElementById('inviteModal').classList.add('open'); }
+function showLogModal()    { refreshMemberSelect(); document.getElementById('logModal').classList.add('open'); }
+function closeModal(id)    { document.getElementById(id).classList.remove('open'); }
+
+function confirmLog() {
+  const sel = document.getElementById('memberSelect');
+  const val = sel.value;
+  const amount = Number(document.getElementById('logAmountInput').value);
+  if (!val) {
+    showToast('Please select a member first');
+    return;
+  }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    showToast('Please enter a valid contribution amount');
+    return;
+  }
+
+  const idx = members.findIndex(m => m.initials === val);
+  if (idx < 0) {
+    showToast('Selected member could not be found');
+    return;
+  }
+
+  const wasPaid = members[idx].status === 'paid';
+  members[idx].status = 'paid';
+  members[idx].amount = amount;
+  members[idx].streak = Math.max(1, members[idx].streak + 1);
+  persistGroup();
+  renderMembers();
+  recalcDashboardMetrics();
+  refreshMemberSelect();
+  closeModal('logModal');
+
+  if (wasPaid) {
+    showToast(`✓ Payment updated for ${members[idx].name.split(' ')[0]} (R${amount})`);
+  } else {
+    showToast(`✓ R${amount} contribution logged for ${members[idx].name.split(' ')[0]}`);
+    showXpPopup('+50 XP — contribution logged! ⚡');
+  }
+}
+
+function confirmInvite() {
+  const name = document.getElementById('inviteNameInput').value.trim();
+  const phone = document.getElementById('invitePhoneInput').value.trim();
+  if (!name || !phone) {
+    showToast('Please enter member name and phone number');
+    return;
+  }
+
+  const initials = name.split(' ').map(part => part[0]).slice(0, 2).join('').toUpperCase();
+  members.push({ initials, name, role:'Member', av:'av-gray', avatar: avatarByName[name] || '', amount:0, status:'pending', streak:0, phone });
+  persistGroup();
+  renderMembers();
+  refreshMemberSelect();
+  updateGroupHeader();
+  recalcDashboardMetrics();
+  document.getElementById('inviteNameInput').value = '';
+  document.getElementById('invitePhoneInput').value = '';
+  closeModal('inviteModal');
+  showToast(`✓ Invite sent to ${name}`);
+}
+
+function handleCheckout() {
+  showToast('✓ Order placed! Confirmation SMS sent to all members.');
+  showXpPopup('+225 XP — bulk order placed! 🛒');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function showXpPopup(msg) {
+  const p = document.getElementById('xpPopup');
+  p.textContent = msg;
+  p.classList.add('show');
+  setTimeout(() => p.classList.remove('show'), 3500);
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+renderMembers();
+renderCart();
+renderVotes();
+renderSavings();
+animateTracker();
+applyCurrentUserProfile();
+updateGroupHeader();
+refreshMemberSelect();
+recalcDashboardMetrics();
+
+// Animate XP bar
+setTimeout(() => {
+  const fill = document.getElementById('headerXpFill');
+  if (fill) fill.style.width = '68%';
+}, 600);
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+  if (typeof gsap !== 'undefined') {
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.set(".page-header-inner, .gami-header-inner, .stats-row, .left-col .card, .left-col .vote-card, .right-col .card", { opacity: 0, y: 20 });
+    gsap.set("#page-transition", { scaleY: 1 });
+    gsap.to("#page-transition", { scaleY: 0, duration: 0.7, ease: "power3.inOut", delay: 0.05, transformOrigin: "top" });
+
+    const tl = gsap.timeline({ delay: 0.35 });
+    tl.to(".page-header-inner",  { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" })
+      .to(".gami-header-inner",  { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, "-=0.3")
+      .to(".stats-row",          { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, "-=0.3")
+      .to(".left-col .card, .left-col .vote-card", { y: 0, opacity: 1, duration: 0.55, stagger: 0.1, ease: "power3.out" }, "-=0.2")
+      .to(".right-col .card",    { y: 0, opacity: 1, duration: 0.55, stagger: 0.13, ease: "power3.out" }, "-=0.5");
+
+    gsap.from(".member-table tbody tr", {
+      scrollTrigger: { trigger: ".member-table", start: "top 88%" },
+      x: -20, opacity: 0, duration: 0.4, stagger: 0.06, ease: "power2.out"
+    });
+    gsap.from(".ach-item:not(.locked)", {
+      scrollTrigger: { trigger: ".achievements-grid", start: "top 85%" },
+      scale: 0.8, opacity: 0, duration: 0.5, stagger: 0.1, ease: "back.out(1.7)"
+    });
+    gsap.from(".savings-bar", {
+      scrollTrigger: { trigger: "#savingsChart", start: "top 85%" },
+      scaleY: 0, transformOrigin: "bottom", duration: 0.6, stagger: 0.08, ease: "power3.out"
+    });
+
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('.remind-btn');
+      if (btn) gsap.fromTo(btn, { scale: 0.9 }, { scale: 1, duration: 0.4, ease: "elastic.out(1.2, 0.5)" });
+    });
+
+    window.showLogModal = function() {
+      refreshMemberSelect();
+      document.getElementById('logModal').classList.add('open');
+      gsap.fromTo("#logModal .modal", { y: 40, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: "power3.out" });
+    };
+    window.showInviteModal = function() {
+      document.getElementById('inviteModal').classList.add('open');
+      gsap.fromTo("#inviteModal .modal", { y: 40, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.4, ease: "power3.out" });
+    };
+
+    function navigateTo(url) {
+      gsap.set("#page-transition", { scaleY: 0, transformOrigin: "bottom" });
+      gsap.to("#page-transition", { scaleY: 1, duration: 0.55, ease: "power3.inOut", onComplete: () => { window.location.href = url; } });
+    }
+    document.querySelectorAll('a[href]').forEach(a => {
+      const href = a.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('http') || a.hasAttribute('onclick')) return;
+      a.addEventListener('click', e => { e.preventDefault(); navigateTo(href); });
+    });
+
+  }
+
+  window.logout = function() {
+    localStorage.removeItem('user');
+    window.location.href = 'istokvel-landing.html';
+  };
+</script>
+</body>
+</html>

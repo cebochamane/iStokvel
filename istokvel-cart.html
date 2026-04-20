@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iStokvel | Cart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #1a7a54;
+      --green-dark: #155f40;
+      --green-light: #eaf5ef;
+      --gold: #c58b2e;
+      --purple: #7c3aed;
+      --text: #16211d;
+      --muted: #6b7b74;
+      --border: #dbe7e1;
+      --surface: #ffffff;
+      --bg: #f4f8f5;
+      --shadow: 0 18px 50px rgba(22, 33, 29, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; width: 100%; max-width: 100%; overflow-x: hidden; }
+    body {
+      margin: 0;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(26, 122, 84, 0.14), transparent 30%),
+        radial-gradient(circle at top right, rgba(197, 139, 46, 0.14), transparent 24%),
+        linear-gradient(180deg, #f8fbf9 0%, #eef4ef 100%);
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .page-shell { max-width: 1200px; margin: 0 auto; padding: 1.2rem 1rem 3rem; }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 1rem;
+      margin-bottom: 1rem;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(219, 231, 225, 0.9);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--green);
+    }
+
+    .nav-logo span { color: var(--gold); }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .nav-links a.active { color: var(--green); font-weight: 700; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 0.8rem 1rem;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-ghost { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-ghost:hover { border-color: var(--green); color: var(--green); }
+    .btn-danger { background: #fff; color: #a11d2f; border-color: rgba(161, 29, 47, 0.18); }
+    .btn-danger:hover { border-color: rgba(161, 29, 47, 0.42); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(320px, 0.9fr);
+      gap: 1rem;
+      margin: 1rem 0 1.2rem;
+      align-items: stretch;
+    }
+
+    .hero-card, .summary-card, .item-card, .mini-card {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(219, 231, 225, 0.9);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      padding: 1.4rem;
+      position: relative;
+      overflow: hidden;
+      min-height: 250px;
+    }
+
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      inset: auto -10% -25% auto;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(26, 122, 84, 0.15), transparent 65%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.7rem;
+      border-radius: 999px;
+      background: var(--green-light);
+      color: var(--green);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 0.9rem;
+    }
+
+    h1, h2, h3 { margin: 0; }
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.1rem, 5vw, 4rem);
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      max-width: 10ch;
+      margin-bottom: 0.8rem;
+    }
+
+    .hero p {
+      max-width: 58ch;
+      color: var(--muted);
+      margin: 0 0 1.1rem;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mini-card {
+      padding: 0.85rem;
+      border-radius: 18px;
+    }
+
+    .mini-card .label { color: var(--muted); font-size: 0.8rem; margin-bottom: 0.25rem; }
+    .mini-card .value { font-size: 1.15rem; font-weight: 700; }
+    .mini-card .accent { color: var(--green); }
+    .mini-card .xp { color: var(--purple); }
+
+    .summary-card {
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .summary-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .summary-head h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+    }
+
+    .summary-head p {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 0.6rem;
+      padding-top: 0.25rem;
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .summary-row span:first-child { color: var(--muted); }
+    .summary-row.total {
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--border);
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+    .summary-row.savings { color: var(--green); }
+    .summary-row.xp { color: var(--purple); }
+
+    .summary-note {
+      padding: 0.9rem;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(26, 122, 84, 0.09), rgba(197, 139, 46, 0.08));
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .items-card, .sidebar {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(219, 231, 225, 0.95);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .items-head, .sidebar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.15rem 1.15rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .items-head h2, .sidebar-head h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+    }
+
+    .items-head .meta, .sidebar-head .meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .items-list {
+      padding: 1rem 1.15rem 1.15rem;
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .item-card {
+      padding: 0.9rem;
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr) auto;
+      gap: 0.85rem;
+      align-items: center;
+      border-radius: 18px;
+      box-shadow: none;
+      background: #fff;
+    }
+
+    .thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      object-fit: cover;
+      background: var(--green-light);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .item-name {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .item-meta {
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .item-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.55rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.36rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .badge.green { background: var(--green-light); color: var(--green); }
+    .badge.purple { background: rgba(124, 58, 237, 0.08); color: var(--purple); }
+    .badge.gold { background: rgba(197, 139, 46, 0.1); color: var(--gold); }
+
+    .item-price {
+      text-align: right;
+      min-width: 120px;
+    }
+
+    .item-total {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 0.25rem;
+    }
+
+    .item-unit {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #fff;
+      margin-top: 0.2rem;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 50%;
+      background: var(--green-light);
+      color: var(--green-dark);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .qty-btn:hover { transform: scale(1.04); background: #d7ecdf; }
+    .qty-value { min-width: 1.6rem; text-align: center; font-weight: 700; }
+
+    .item-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.45rem;
+      margin-top: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 6rem;
+    }
+
+    .sidebar-body {
+      padding: 1rem 1.15rem 1.15rem;
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .sidebar-panel {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: #fff;
+      padding: 0.95rem;
+    }
+
+    .sidebar-panel h3 {
+      font-size: 0.95rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .sidebar-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.45rem;
+      font-size: 0.92rem;
+    }
+
+    .sidebar-row span:first-child { color: var(--muted); }
+    .sidebar-row.total {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 0.6rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .empty-state {
+      padding: 2.4rem 1.2rem;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-state h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--text);
+      margin-bottom: 0.55rem;
+    }
+
+    .empty-state p { max-width: 48ch; margin: 0 auto 1rem; line-height: 1.6; }
+
+    @media (max-width: 980px) {
+      .hero, .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+
+    @media (max-width: 720px) {
+      .nav { flex-direction: column; align-items: flex-start; padding: 0.8rem; }
+      .nav-actions, .nav-links { width: 100%; }
+      .nav-links { gap: 0.7rem; }
+      .nav-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+      .nav-actions .btn { flex: 1 1 150px; }
+      .page-shell { padding-inline: 0.75rem; }
+      .hero-stats { grid-template-columns: 1fr; }
+      .item-card { grid-template-columns: 1fr; }
+      .item-price { text-align: left; min-width: 0; }
+      .item-actions { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <nav class="nav">
+      <div>
+        <a href="istokvel-landing.html" class="nav-logo">i<span>S</span>tokvel</a>
+        <div style="color:var(--muted);font-size:0.88rem;margin-top:0.2rem">Group cart</div>
+      </div>
+      <div class="nav-links">
+        <a href="istokvel-landing.html">Home</a>
+        <a href="istokvel-catalogue.html">Products</a>
+        <a href="istokvel-cart.html" class="active">Cart</a>
+        <a href="istokvel-dashboard.html">My group</a>
+      </div>
+      <div class="nav-actions">
+        <a href="istokvel-catalogue.html" class="btn btn-ghost">Continue shopping</a>
+        <button class="btn btn-primary" onclick="window.location.href='istokvel-dashboard.html'">Checkout</button>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-card">
+        <div class="eyebrow">🛒 Saved cart</div>
+        <h1>Review the group order before checkout.</h1>
+        <p>
+          This cart is shared across the catalogue and cart page through localStorage, so items stay here while your group decides quantities.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="istokvel-catalogue.html">Add more items</a>
+          <button class="btn btn-ghost" onclick="clearCart()">Clear cart</button>
+        </div>
+        <div class="hero-stats">
+          <div class="mini-card">
+            <div class="label">Items</div>
+            <div class="value" id="itemsCount">0</div>
+          </div>
+          <div class="mini-card">
+            <div class="label">Savings</div>
+            <div class="value accent" id="savingsValue">R0.00</div>
+          </div>
+          <div class="mini-card">
+            <div class="label">XP earned</div>
+            <div class="value xp" id="xpValue">0 XP</div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="summary-card">
+        <div class="summary-head">
+          <div>
+            <h2>Order summary</h2>
+            <p>Updated automatically as you adjust quantities.</p>
+          </div>
+          <a class="btn btn-ghost" href="istokvel-dashboard.html">Place order</a>
+        </div>
+        <div class="summary-list">
+          <div class="summary-row savings"><span>Bulk savings</span><span id="summarySavings">-R0.00</span></div>
+          <div class="summary-row xp"><span>XP to earn</span><span id="summaryXp">⚡ 0 XP</span></div>
+          <div class="summary-row"><span>Subtotal at retail</span><span id="summaryRetail">R0.00</span></div>
+          <div class="summary-row total"><span>Order total</span><span id="summaryTotal">R0.00</span></div>
+        </div>
+        <div class="summary-note">
+          Admin approval is still required before the final stokvel order is placed.
+        </div>
+      </aside>
+    </section>
+
+    <section class="layout">
+      <div class="items-card">
+        <div class="items-head">
+          <div>
+            <h2>Cart items</h2>
+            <div class="meta" id="cartMeta">0 products in your cart</div>
+          </div>
+          <a class="btn btn-ghost" href="istokvel-dashboard.html">Go to checkout</a>
+        </div>
+        <div class="items-list" id="itemsList"></div>
+      </div>
+
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <div>
+            <h2>Quick actions</h2>
+            <div class="meta">Keep the order moving</div>
+          </div>
+        </div>
+        <div class="sidebar-body">
+          <div class="sidebar-panel">
+            <h3>Checkout path</h3>
+            <div class="sidebar-row"><span>Cart page</span><span>Ready</span></div>
+            <div class="sidebar-row"><span>Group dashboard</span><span>Next</span></div>
+            <div class="sidebar-row"><span>Approval</span><span>Required</span></div>
+          </div>
+          <div class="sidebar-panel">
+            <h3>Need a reminder?</h3>
+            <div style="color:var(--muted);font-size:0.9rem;line-height:1.6">Use the quantities here to finalise the collective order before you move to the dashboard.</div>
+          </div>
+          <button class="btn btn-primary" onclick="window.location.href='istokvel-dashboard.html'">Proceed to checkout</button>
+          <button class="btn btn-ghost" onclick="window.location.href='istokvel-catalogue.html'">Back to products</button>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <script>
+    const CART_STORAGE_KEY = 'groupCart';
+
+    function loadCart() {
+      try {
+        return JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveCart(items) {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function normalizeImageSource(input) {
+      const raw = String(input || '').trim().replace(/^['"]|['"]$/g, '');
+      if (!raw) return 'cabbage.jpg';
+      let value = raw;
+      if (/^www\./i.test(value)) {
+        value = `https://${value}`;
+      }
+      if (/^[a-zA-Z]:\\/.test(value)) {
+        return value.split('\\').pop() || 'cabbage.jpg';
+      }
+      if (value.startsWith('file://')) {
+        const fileName = value.split('/').pop();
+        return fileName || 'cabbage.jpg';
+      }
+      const driveFileMatch = value.match(/drive\.google\.com\/file\/d\/([^/]+)\//i);
+      if (driveFileMatch && driveFileMatch[1]) {
+        return `https://drive.google.com/uc?export=view&id=${driveFileMatch[1]}`;
+      }
+      const driveOpenMatch = value.match(/[?&]id=([^&]+)/i);
+      if (/drive\.google\.com/i.test(value) && driveOpenMatch && driveOpenMatch[1]) {
+        return `https://drive.google.com/uc?export=view&id=${driveOpenMatch[1]}`;
+      }
+      if (/dropbox\.com/i.test(value)) {
+        value = value.replace('www.dropbox.com', 'dl.dropboxusercontent.com');
+        value = value.replace(/[?&]dl=0/g, '');
+        value = value.replace(/[?&]raw=0/g, '');
+        if (!/[?&]raw=1/.test(value)) {
+          value += (value.includes('?') ? '&' : '?') + 'raw=1';
+        }
+        return value;
+      }
+      return value;
+    }
+
+    function resolveImageSource(input) {
+      const normalized = normalizeImageSource(input);
+      if (/^(https?:|data:|blob:)/i.test(normalized)) return normalized;
+      return encodeURI(normalized);
+    }
+
+    let cart = loadCart();
+
+    function calcTotals(items) {
+      const total = items.reduce((sum, item) => sum + Number(item.bulk || 0) * Number(item.qty || 0), 0);
+      const retail = items.reduce((sum, item) => sum + Number(item.retail || 0) * Number(item.qty || 0), 0);
+      const savings = retail - total;
+      const totalXp = items.reduce((sum, item) => sum + (item.bonusXp ? Number(item.xp || 0) * 2 : Number(item.xp || 0)), 0);
+      return { total, retail, savings, totalXp };
+    }
+
+    function renderCart() {
+      const list = document.getElementById('itemsList');
+      const meta = document.getElementById('cartMeta');
+      const itemsCount = document.getElementById('itemsCount');
+      const savingsValue = document.getElementById('savingsValue');
+      const xpValue = document.getElementById('xpValue');
+      const summarySavings = document.getElementById('summarySavings');
+      const summaryXp = document.getElementById('summaryXp');
+      const summaryRetail = document.getElementById('summaryRetail');
+      const summaryTotal = document.getElementById('summaryTotal');
+      const totals = calcTotals(cart);
+
+      itemsCount.textContent = String(cart.length);
+      savingsValue.textContent = `R${totals.savings.toFixed(2)}`;
+      xpValue.textContent = `${totals.totalXp} XP`;
+      summarySavings.textContent = `-R${totals.savings.toFixed(2)}`;
+      summaryXp.textContent = `⚡ ${totals.totalXp} XP`;
+      summaryRetail.textContent = `R${totals.retail.toFixed(2)}`;
+      summaryTotal.textContent = `R${totals.total.toFixed(2)}`;
+      meta.textContent = `${cart.length} product${cart.length === 1 ? '' : 's'} in your cart`;
+
+      if (cart.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <h2>Your cart is empty</h2>
+            <p>Add products from the catalogue to build the group order, then come back here to review quantities and totals.</p>
+            <a class="btn btn-primary" href="istokvel-catalogue.html">Browse products</a>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = cart.map(item => `
+        <div class="item-card">
+          <img class="thumb" src="${resolveImageSource(item.img)}" onerror="this.onerror=null;this.src='cabbage.jpg';" alt="${item.name}">
+          <div>
+            <div class="item-name">${item.name}</div>
+            <div class="item-meta">${item.qty} ${item.unit}${item.qty === 1 ? '' : 's'} at bulk price of R${Number(item.bulk || 0).toFixed(2)} each</div>
+            <div class="item-badges">
+              <span class="badge green">Bulk deal</span>
+              <span class="badge purple">⚡ +${item.bonusXp ? Number(item.xp || 0) * 2 : Number(item.xp || 0)} XP</span>
+              <span class="badge gold">Save R${((Number(item.retail || 0) - Number(item.bulk || 0)) * Number(item.qty || 0)).toFixed(2)}</span>
+            </div>
+          </div>
+          <div class="item-price">
+            <div class="item-total">R${(Number(item.bulk || 0) * Number(item.qty || 0)).toFixed(2)}</div>
+            <div class="item-unit">R${Number(item.bulk || 0).toFixed(2)} each</div>
+            <div class="qty-control">
+              <button class="qty-btn" onclick="changeQty('${item.id}', -1)">−</button>
+              <div class="qty-value">${item.qty}</div>
+              <button class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-danger" onclick="removeItem('${item.id}')">Remove</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function changeQty(id, delta) {
+      const item = cart.find(entry => String(entry.id) === String(id));
+      if (!item) return;
+      item.qty = Math.max(Number(item.min || 1), Number(item.qty || 1) + delta);
+      saveCart(cart);
+      renderCart();
+    }
+
+    function removeItem(id) {
+      cart = cart.filter(entry => String(entry.id) !== String(id));
+      saveCart(cart);
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      saveCart(cart);
+      renderCart();
+    }
+
+    window.addEventListener('storage', event => {
+      if (event.key === CART_STORAGE_KEY) {
+        cart = loadCart();
+        renderCart();
+      }
+    });
+
+    renderCart();
+  </script>
+</body>
+</html>

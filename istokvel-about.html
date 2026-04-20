@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iStokvel - About Us</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #1a7a54; --green-light: #e8f5ee; --green-mid: #2ea876;
+    --gold: #c8922a; --dark: #0f1a14; --text: #1c2b22; --muted: #5a7265;
+    --border: #d4e4d8; --white: #ffffff; --surface: #f7fbf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--surface); color: var(--text); line-height: 1.6; }
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; color: var(--green); text-decoration: none; }
+  .nav-logo span { color: var(--gold); }
+  .nav-links { display: flex; list-style: none; gap: 1.5rem; }
+  .nav-links a { text-decoration: none; color: var(--muted); font-size: 0.9rem; font-weight: 500; }
+  .nav-links a.active, .nav-links a:hover { color: var(--green); }
+  .hero { max-width: 1100px; margin: 0 auto; padding: 4rem 2rem 2rem; }
+  .tag { display: inline-block; background: var(--green-light); color: var(--green); font-size: 0.75rem; font-weight: 500; padding: 0.3rem 0.8rem; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 1rem; }
+  h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.05; margin-bottom: 1rem; color: var(--dark); }
+  .sub { color: var(--muted); max-width: 760px; font-size: 1.05rem; }
+  .grid { max-width: 1100px; margin: 0 auto; padding: 1.5rem 2rem 4rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem; }
+  .card h3 { font-size: 1rem; margin-bottom: 0.45rem; color: var(--dark); }
+  .card p { font-size: 0.9rem; color: var(--muted); }
+  .story { max-width: 1100px; margin: 0 auto 4rem; padding: 0 2rem; }
+  .story-box { background: linear-gradient(135deg, #0f1a14 0%, #163526 100%); color: white; border-radius: 18px; padding: 1.8rem; }
+  .story-box h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 0.65rem; }
+  .story-box p { color: rgba(255,255,255,0.82); max-width: 860px; }
+  footer { border-top: 1px solid var(--border); padding: 1.2rem 2rem; color: var(--muted); font-size: 0.85rem; text-align: center; }
+  @media (max-width: 900px) {
+    nav { padding: 0.75rem 1rem; flex-wrap: wrap; height: auto; gap: 0.75rem; }
+    .nav-links { display: none; }
+    .hero { padding-top: 3rem; }
+    .story { padding-inline: 1rem; }
+    .grid { grid-template-columns: 1fr; padding: 1.25rem 1rem 3rem; }
+  }
+</style>
+</head>
+<body>
+<nav>
+  <a href="istokvel-landing.html" class="nav-logo">i<span>S</span>tokvel</a>
+  <ul class="nav-links">
+    <li><a href="istokvel-landing.html">Home</a></li>
+    <li><a href="istokvel-catalogue.html">Products</a></li>
+    <li><a href="istokvel-dashboard.html">My group</a></li>
+    <li><a href="istokvel-about.html" class="active">About us</a></li>
+    <li><a href="istokvel-contact.html">Contact us</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="tag">About us</div>
+  <h1>Built for stokvel communities across South Africa</h1>
+  <p class="sub">iStokvel helps groups contribute together, manage member activity, and buy essentials in bulk at better prices. We focus on practical tools that support trust, transparency, and local economic participation.</p>
+</section>
+
+<section class="grid">
+  <article class="card">
+    <h3>Our mission</h3>
+    <p>Make stokvel management simple and dependable while increasing household buying power through coordinated group purchasing.</p>
+  </article>
+  <article class="card">
+    <h3>Who we serve</h3>
+    <p>Savings stokvels, grocery clubs, burial societies, youth investment groups, and community members in townships and rural areas.</p>
+  </article>
+  <article class="card">
+    <h3>Our approach</h3>
+    <p>Clear contribution tracking, shared visibility for members, and marketplace access that includes local farmers, NGOs, and small businesses.</p>
+  </article>
+</section>
+
+<section class="story">
+  <div class="story-box">
+    <h2>Community-first growth</h2>
+    <p>We believe digital tools should strengthen community systems that already work. iStokvel is designed to support real group habits, not replace them, while making it easier to coordinate payments, purchases, and planning.</p>
+  </div>
+</section>
+
+<footer>© 2026 iStokvel · Empowering South African communities</footer>
+</body>
+</html>
